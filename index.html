@@ -3,1249 +3,991 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#FAF7F2" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="À la russe" />
-  <title>À la russe — Счётчик рядов</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            linen: '#FAF7F2',
-            linenDark: '#F1ECE1',
-            card: '#FFFFFF',
-            borderWarm: '#E6DFD3',
-            espresso: '#2C241E',
-            espressoLight: '#6B5E54',
-            sage: '#5A7D6C',
-            sageLight: '#EBF2EE',
-            terracotta: '#C86D51',
-            terracottaDark: '#B05A40',
-            terracottaLight: '#FDF1ED',
-          },
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
-          }
-        }
-      }
-    }
-  </script>
+  <title>À la russe — Интерактивная схема</title>
   <style>
+    :root {
+      --bg: #faf8f5;
+      --card: #ffffff;
+      --primary: #7c5841;
+      --primary-dark: #5e412f;
+      --primary-soft: #f3ece6;
+      --accent: #3d6b58;
+      --accent-soft: #e6f0ec;
+      --done-empty: #cde6da;
+      --done-filled: #2f5e4b;
+      --text: #2a2420;
+      --muted: #786f68;
+      --border: #e6dfd8;
+      --cell-filled: #6e5a4f;
+      --cell-empty: #ffffff;
+    }
     * {
-      -webkit-tap-highlight-color: transparent;
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
     }
     body {
-      background-color: #FAF7F2;
-      color: #2C241E;
-      font-family: 'Inter', system-ui, sans-serif;
-      overscroll-behavior-y: none;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 32px;
     }
-    /* Hide scrollbar for clean horizontal tab scrolling */
-    .no-scrollbar::-webkit-scrollbar {
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(250, 248, 245, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px 8px;
+    }
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .subtitle {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .help-btn {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 5px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+    .tab {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 3px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      text-align: center;
+      cursor: pointer;
+      line-height: 1.2;
+    }
+    .tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    main {
+      padding: 12px;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(42, 36, 32, 0.03);
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 4px;
+    }
+    .muted {
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin: 8px 0 5px;
+    }
+    .progress-bar {
+      height: 8px;
+      background: var(--primary-soft);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.2s ease;
+    }
+    .status-banner {
+      background: var(--primary-soft);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin: 10px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .status-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .row-big {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+    .dir-pill {
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .dir-left { background: #e3ecf7; color: #1e4675; }
+    .dir-right { background: #f7e6e1; color: #7a3020; }
+    .hint-line {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      background: #fff;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      justify-content: space-between;
+      margin: 8px 0;
+    }
+    .tool-group {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+    .btn-tool {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .btn-tool.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .grid-viewport {
+      overflow: auto;
+      max-height: 64vh;
+      border: 1.5px solid #cbbeb3;
+      border-radius: 12px;
+      background: #fff;
+      position: relative;
+      -webkit-overflow-scrolling: touch;
+    }
+    table.stitch-grid {
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    table.stitch-grid td, table.stitch-grid th {
+      padding: 0;
+      text-align: center;
+      border: 1px solid #d5ccc4;
+    }
+    table.stitch-grid th.col-hdr {
+      position: sticky;
+      top: 0;
+      z-index: 6;
+      background: #f4efe9;
+      font-size: 9px;
+      color: var(--muted);
+      height: 18px;
+      font-weight: 700;
+    }
+    table.stitch-grid td.row-hdr {
+      position: sticky;
+      left: 0;
+      z-index: 5;
+      background: #f4efe9;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      min-width: 28px;
+      width: 28px;
+      border-right: 1.5px solid #b5a699;
+    }
+    table.stitch-grid tr.active-row td.row-hdr {
+      background: #e05a2b;
+      color: #fff;
+    }
+    table.stitch-grid tr.major-top td {
+      border-top: 2px solid #7d7066;
+    }
+    table.stitch-grid td.major-left {
+      border-left: 2px solid #7d7066;
+    }
+    .sz-sm td.cell { width: 14px; min-width: 14px; height: 14px; }
+    .sz-md td.cell { width: 22px; min-width: 22px; height: 22px; }
+    .sz-lg td.cell { width: 30px; min-width: 30px; height: 30px; }
+
+    td.cell {
+      background: var(--cell-empty);
+      cursor: pointer;
+      position: relative;
+    }
+    td.cell.filled {
+      background: var(--cell-filled);
+    }
+    td.cell.done {
+      background: var(--done-empty);
+    }
+    td.cell.filled.done {
+      background: var(--done-filled);
+    }
+    td.cell.done::after {
+      content: "✓";
+      font-size: 10px;
+      font-weight: 800;
+      color: #1c4233;
+      display: block;
+      line-height: 1;
+    }
+    td.cell.filled.done::after {
+      color: #d8f3e7;
+    }
+    .sz-sm td.cell.done::after {
+      content: "";
+    }
+    td.cell.range-start {
+      outline: 2.5px solid #e05a2b;
+      outline-offset: -2px;
+      z-index: 2;
+    }
+    .btn-row {
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    button.btn-big {
+      border: none;
+      border-radius: 13px;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 14px;
+      cursor: pointer;
+    }
+    .btn-minus { background: var(--primary-soft); color: var(--primary-dark); }
+    .btn-plus { background: var(--accent); color: #fff; }
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .checklist-item:last-child { border-bottom: none; }
+    .checklist-item input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--accent); }
+    .checklist-item.checked div { text-decoration: line-through; color: var(--muted); }
+    .modal-backdrop {
       display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 50;
+      align-items: flex-end;
+      justify-content: center;
     }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 560px;
+      max-height: 82vh;
+      overflow-y: auto;
+      border-radius: 20px 20px 0 0;
+      padding: 20px;
     }
-    /* Tactile button press effect */
-    .btn-tactile {
-      transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease, box-shadow 0.15s ease;
+    .modal h2 { margin: 0 0 10px; font-size: 18px; }
+    .modal h3 { margin: 14px 0 6px; font-size: 15px; color: var(--primary-dark); }
+    .modal p, .modal li { font-size: 13.5px; line-height: 1.5; }
+    .jump-box {
+      display: flex;
+      gap: 6px;
+      align-items: center;
     }
-    .btn-tactile:active {
-      transform: scale(0.97);
-    }
-    /* Subtle pulse on row increment */
-    @keyframes popRow {
-      0% { transform: scale(1); }
-      40% { transform: scale(1.06); }
-      100% { transform: scale(1); }
-    }
-    .animate-pop {
-      animation: popRow 0.25s ease-out;
+    .jump-box input {
+      width: 68px;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
     }
   </style>
 </head>
-<body class="min-h-screen pb-24 selection:bg-terracottaLight selection:text-terracottaDark">
+<body>
 
-  <!-- Top Sticky Header -->
-  <header class="sticky top-0 z-30 bg-linen/95 backdrop-blur-md border-b border-borderWarm px-4 pt-3 pb-2.5">
-    <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
-      <div>
-        <div class="flex items-center gap-2">
-          <h1 class="font-serif text-2xl font-bold tracking-tight text-espresso leading-none">À la russe</h1>
-          <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-linenDark text-espressoLight border border-borderWarm">филейное вязание</span>
-        </div>
-        <p class="text-xs text-espressoLight mt-0.5">Скатерть-дорожка • Анна 16 • крючок 1,5 мм</p>
-      </div>
-      <div class="flex items-center gap-1.5">
-        <button onclick="openModal('installModal')" title="Как добавить на экран телефона" class="btn-tactile p-2.5 rounded-xl bg-white border border-borderWarm text-espressoLight hover:text-espresso shadow-xs" aria-label="Установить на экран">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V3m0 0l-4.5 4.5M12 3l4.5 4.5M4.5 15.75v2.25A2.25 2.25 0 006.75 20.25h10.5a2.25 2.25 0 002.25-2.25v-2.25" />
-          </svg>
-        </button>
-        <button onclick="openModal('cheatsheetModal')" class="btn-tactile flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-borderWarm text-espresso font-medium text-xs shadow-xs">
-          <svg class="w-4 h-4 text-terracotta" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
-          </svg>
-          <span>Шпаргалка</span>
-        </button>
-      </div>
+<header>
+  <div class="top-bar">
+    <div>
+      <h1>À la russe</h1>
+      <div class="subtitle">Интерактивная схема по клеточкам</div>
     </div>
+    <button class="help-btn" onclick="toggleHelp(true)">Шпаргалка</button>
+  </div>
+  <div class="tabs">
+    <div class="tab active" data-tab="grid" onclick="switchTab('grid')">1. Сетка<br>12×9</div>
+    <div class="tab" data-tab="sample" onclick="switchTab('sample')">2. Образец<br>21×23</div>
+    <div class="tab" data-tab="runner" onclick="switchTab('runner')">3. Скатерть<br>71×194</div>
+    <div class="tab" data-tab="finish" onclick="switchTab('finish')">4. Обвязка<br>и ВТО</div>
+  </div>
+</header>
 
-    <!-- 4 Stage Tabs -->
-    <nav class="max-w-lg mx-auto mt-2.5 flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="stageTabs">
-      <button data-tab="stage1" onclick="switchTab('stage1')" class="tab-btn btn-tactile shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all">
-        1. Сетка 12×9
-      </button>
-      <button data-tab="stage2" onclick="switchTab('stage2')" class="tab-btn btn-tactile shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all">
-        2. Образец 21×23
-      </button>
-      <button data-tab="stage3" onclick="switchTab('stage3')" class="tab-btn btn-tactile shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all">
-        3. Скатерть (194)
-      </button>
-      <button data-tab="stage4" onclick="switchTab('stage4')" class="tab-btn btn-tactile shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all">
-        4. Обвязка и ВТО
-      </button>
-    </nav>
-  </header>
+<main id="app"></main>
 
-  <!-- Main Content Container -->
-  <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
+<div class="modal-backdrop" id="helpModal" onclick="if(event.target===this)toggleHelp(false)">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2>Шпаргалка по филейному вязанию</h2>
+      <button class="btn-tool" onclick="toggleHelp(false)">Закрыть</button>
+    </div>
+    <h3>1. Набор и подъём</h3>
+    <ul>
+      <li><b>Формула набора:</b> клетки × 3 + 1 ВП. Образец = <b>64 ВП</b>, скатерть = <b>214 ВП</b>.</li>
+      <li><b>Переход на новый ряд:</b> всегда вяжем <b>5 ВП</b> подъёма (они заменяют первый ПССН и верх первой пустой клетки).</li>
+      <li><b>1-й ряд после цепочки:</b> накид, крючок в <b>9-ю петлю</b> от крючка.</li>
+    </ul>
+    <h3>2. Патентный столбик с накидом (ПССН)</h3>
+    <ol>
+      <li>Накид, вводим крючок, вытягиваем нить (3 петли на крючке).</li>
+      <li>Провязываем <b>только 1-ю петлю</b> (остаётся 3 петли).</li>
+      <li>Провязываем <b>2 петли вместе</b> (остаётся 2 петли).</li>
+      <li>Провязываем <b>последние 2 петли</b>.</li>
+    </ol>
+    <h3>3. Пустые и заполненные клетки</h3>
+    <ul>
+      <li><b>Пустая клетка:</b> 2 ВП, пропускаем 2 петли, 1 ПССН в следующий столбик (или в 3-ю петлю подъёма в конце ряда).</li>
+      <li><b>Заполненная клетка:</b> 1 клетка = 4 ПССН. Несколько подряд = <b>клетки × 3 + 1 ПССН</b> (например, 3 клетки = 10 столбиков).</li>
+      <li><b>Лайфхак:</b> не пересчитывай столбики каждый раз — сверяйся с пустыми клетками предыдущего ряда прямо под ними.</li>
+    </ul>
+    <h3>4. Если пропустила 1 столбик</h3>
+    <p>Если заметила ошибку через несколько рядов — просто провяжи 2 ПССН в одну петлю основания в нужном месте, чтобы выровнять сетку дальше.</p>
+  </div>
+</div>
 
-    <!-- ==================== STAGE 1: GRID SWATCH (12x9) ==================== -->
-    <section id="view-stage1" class="stage-view hidden space-y-4">
-      <!-- Setup Card -->
-      <div class="bg-white rounded-2xl p-4 border border-borderWarm shadow-xs">
-        <div class="flex items-start justify-between gap-2">
+<script>
+const SAMPLE_ROWS = [
+  "000000000000000000000",
+  "011111111111111111110",
+  "011011101110111011100",
+  "010001000100010001000",
+  "011011101110111011100",
+  "011111111111111111110",
+  "011111000000000000000",
+  "011011011111111111110",
+  "010001010000000000010",
+  "011011010101011110010",
+  "011111010010000001110",
+  "011011010100111000110",
+  "010001010001111100010",
+  "011011011001111010110",
+  "011111011100110001110",
+  "011011011001001010110",
+  "010001010010010001010",
+  "011011010100100010110",
+  "011111011001000100000",
+  "011011011010001000000",
+  "010001010010010000000",
+  "011111011100110000000",
+  "000000000000000000000"
+];
+
+const RUNNER_ROWS = [
+  "00000000000000000000000000000000000000000000000000000000000000000000000",
+  "01111111111111111111111111111111111111111111111111111111111111111111110",
+  "01101110111011101110111011101110111011101110111011101110111011101110110",
+  "01000100010001000100010001000100010001000100010001000100010001000100010",
+  "01101110111011101110111011101110111011101110111011101110111011101110110",
+  "01111111111111111111111111111111111111111111111111111111111111111111110",
+  "01111100000000000000000000000000000000000000000000000000000000000111110",
+  "01101101111111111111111100000000000000000000000111111111111111110110110",
+  "01000101000000000000000100000000110000000000000100000000000000010100010",
+  "01101101011101110111010100000000111000000000000101011101110111010110110",
+  "01111101010101010101011100000000011100000000000111010101010101010111110",
+  "01101101011001110011010000000000001110000000000001011001110011010110110",
+  "01000101000011011000001000000000000111100000000010000011011000010100010",
+  "01101101011010001011011100000000000011111000000111011010001011010110110",
+  "01111101010110101101010100000011100000111110000101010110101101010111110",
+  "01101101011100000111000000000111110000001111100000011100000111010110110",
+  "01000101000010101000000000000111110000000011110000000010101000010100010",
+  "0110110101101101101100000000011100000000000111000000011011011010110110",
+  "01111101010110001101000000000111000000000011100000000101100011010111110",
+  "01101101011101010111000000000111000000000111000000000111010101110110110",
+  "0100010100001101100000000000001110000000111000000000000011011000010100010",
+  "01101101011001110000000000000001111000011100000000000000001110011010110110",
+  "01111101010101010000000000000000011111111000000000000000001010101010111110",
+  "01101101011101110000000000000000000111110000000000000000001110111010110110",
+  "010001010000000000000000000000000000011100000000000000000000000000010100010",
+  "01101101111100000000000000000000000000111000000000000000000000111110110110",
+  "01111100000000000000000000000000000000011100000000000000000000000000111110",
+  "01101100000000000000000000000000000000001110000000000000000000000000110110",
+  "01000100000000000000000000000000000000001110000000001111000000000000100010",
+  "01101100000000000000000000000000000000001110000000111111100000000000110110",
+  "01111100000000000000000000000000000000001110000001110001110000000000111110",
+  "01101100000000000000000000000000000000001110000011100000111000000000110110",
+  "01000100000000000000000000000000000000001110000011000000011000000000100010",
+  "01101100000000000000000000000000000000001110000011100000110000000000110110",
+  "01111100000000000000000000000000000000001111111111110001100000000000111110",
+  "01101100000000000000000000000000000000001111111111000000000000000000110110",
+  "01000100000100000000000000000000000000001110000000000000000000000000100010",
+  "01101100000110000000000000000000000000011110000000000000000000000000110110",
+  "01111100000110000011111000000000000000111100000000000000000000000000111110",
+  "01101100000111001111111100000000000001111100000011111100000000000000110110",
+  "01000100000111111110001110000000000011111100001111111110000000000000100010",
+  "01101100001111111000000110000001111111111100011111111111000000000000110110",
+  "01111100001111110000000000000111111111111100111110101111100000000000111110",
+  "01101100001111110000000000011111111110011100111100000111110000000000110110",
+  "01000100001111110000000000111111100000011100111110101111110000000000100010",
+  "01101100001111111000000001111100000000111100011111111111100000000000110110",
+  "01111100000111111100000011110000000000111000001111111111000000100000111110",
+  "01101100000111111110000111000000000001111000000111111100000011110000110110",
+  "01000100000011111111001110000000000001110000000011111000000111111000100010",
+  "01101100000011111111111100000000000011110000000001110000001111111100110110",
+  "01111100000001111111111111110000000011100000000000000000011111111100111110",
+  "01101100000000111111111111111110000111100000000000000000111111111000110110",
+  "01000100000000111000011111111111100111000000000000000011111111100000100010",
+  "01101100000001110000000011111111111111000000011111111111111110000000110110",
+  "01111100000011100000000000011111111110000001111111111111110000000000111110",
+  "01101100000111100000000000000011111110000111111111000000000000000000110110",
+  "01000100001111100000000000000000011110001111110000000000000000000000100010",
+  "01101100001111000000000000000000001110011110000000000000000000000000110110",
+  "01111100001111000110000000111110001111111100000000000000000000000000111110",
+  "01101100001111001111000011111111100111111000000000000000000000000000110110",
+  "01000100001111111111100111100011110011110000000000000000000000000000100010",
+  "01101100000111111111101110000001111011110000000000000000000000000000110110",
+  "01111100000011111111001100000000111011111000000000000000000000000000111110",
+  "01101100000000111100000000000000011001111100000000000000000000000000110110",
+  "01000100000000000000000000000000000000111110000000000000000000000000100010",
+  "01101100000000000000000000000000000000011111000000000000000000000000110110",
+  "01111100000000000000000000000000000000001111100000000000000000000000111110",
+  "01101100000000000000000000000000000000000111110000000000000000000000110110",
+  "01000100000000000000000000000000000000000011111000000000000000000000100010",
+  "01101100000000000000000000000000000000000001111100000000000000000000110110",
+  "01111100000000000000000000000000000000000000111110000000000000000000111110",
+  "01101100000000000000000000000000000000000000011111000000000000000000110110",
+  "01000100000000000000000000000000000000000000001111100000000000000000100010",
+  "01101100000000000000000000000000000000000000000111110000000000000000110110",
+  "01111100000000000000000000000011110000000000000011111000000000000000111110",
+  "01101100000000000000000000001111111100000000000001111100000000000000110110",
+  "01000100000000000000000000111111111110000000000000111110000000000000100010",
+  "01101100000000000000000001111111111111000000000000011110000000000000110110",
+  "01111100000000000000000011111111111111100000000000011111000000000000111110",
+  "01101100000000000000000011111110011111100011111000001111000000000000110110",
+  "01000100000000000000000001111100001111101111111100001111000000000000100010",
+  "01101100000000000000000000111000000111111110011110001111000000000000110110",
+  "01111100000000000000000000000000000011111100001111001111000000000000111110",
+  "01101100000000000000000000000000000001111000000111001111000000000000110110",
+  "01000100000000000000000000000000000001111000000111001111000000000000100010",
+  "01101100000000000000000000000000000001111100001111001111000000000000110110",
+  "01111100000000000000000000000000000000111111111110001111000000000000111110",
+  "01101100000000000000000000000000000000011111111100001111000000000000110110",
+  "01000100000000000000000000000000000000000111110000001111000000000000100010",
+  "01101100000011111000000010001111100111100000000011110000011001000110110",
+  "01111100000001111111111100011000100111000000000111100000010010000111110",
+  "01101100000000011111100000000000000100000000000000000000110010000110110",
+  "01000100000000000000000000000000000000000000000000000000010001000100010",
+  "01101100000000000000000000000000000000000000000000000000100010000110110",
+  "01111100000000000000000000000000000000000000000000000001000100000111110",
+  "01101100000000000000000000000000000000000000000000000011000100000110110",
+  "01000100000000000000000000000000000000011100000000000110000100000100010",
+  "01101100000000000000000000000000000000011110000000001000000100000110110",
+  "01111100000000100000000000000000000000001111100000010000000100000111110",
+  "01101100000001000000000000000001110010000011111111100000000100000110110",
+  "01000100000011000000000000000111111111000000111110000000000110000100010",
+  "01101100000111000000000000011111111111100000011111000000001110000110110",
+  "01111100001111000000000000111111000111110000001111100000011110000111110",
+  "01101100001111100000000001111100000011111000000111110000111110000110110",
+  "01000100001111110000000011111000000001111100000011111001111110000100010",
+  "01101100001111111000000111110000000000111110000001111111111110000110110",
+  "01111100000111111110011111100000000000011111000000111111111100000111110",
+  "01101100000111111111111111000000000000001111100000011111111000000110110",
+  "01000100000011111111111110000000000000000111110000001111110000000100010",
+  "01101100000001111111111100000000000000000011111000000111100000000110110",
+  "01111100000000111111111000000000000000000001111100000011000000000111110",
+  "01101100000000001111100000000000000000000000111110000000000000000110110",
+  "01000100000000000000000000000000000000000000011111000000000000000100010",
+  "01101100000000000000000000000000000000000000001111100000000000000110110",
+  "01111100000000000000000000000000000000000000000111110000000000000111110",
+  "01101100000000000000000000000000000000000000000011111000000000000110110",
+  "01000100000000000000000000000000000000000000000001111100000000000100010",
+  "01101100000000000000000000000000000000000000000000111110000000000110110",
+  "01111100000000000000000000000000000000000000000000011111000000000111110",
+  "01101100000000000000000000000000000000000000000000001111100000000110110",
+  "01000100000000000000000000000000000000000000000000000111110000000100010",
+  "01101100000000000000000000000000000000000000000000000011111000000110110",
+  "01111100000000000000000000000000000000000000000000000001111000000111110",
+  "01101100000000000000000000000000000000000000000000000000111000000110110",
+  "01000100000000000000000000000000000000000000000000000000011000000100010",
+  "01101100000000000000000000000111111000000000000000000000000000000110110",
+  "01111100000000000000000000011111111110000000000000000000000000000111110",
+  "01101100000000000000000001111110011111100000000000000000000000000110110",
+  "01000100000000000000000011111000000111110000000000000000000000000100010",
+  "01101100000000000000000111110000000011111000000000000000000000000110110",
+  "01111100000000000000001111100011110001111100000000000000000000000111110",
+  "01101100000000000000011111001111111100111110000000000000000000000110110",
+  "01000100000000000000111110011110011110011111000000000000000000000100010",
+  "01101100000000000001111100111000000111001111100000000000000000000110110",
+  "01111100000000000011111001110001100011100111110000000000000000000111110",
+  "01101100000000000111110011100011110001110011111000000000000000000110110",
+  "01000100000000001111100111000111111000111001111100000000000000000100010",
+  "01101100000000011111001110001110011100011100111110000000000000000110110",
+  "01111100000000111110011100011100001110001110011111000000000000000111110",
+  "01101100000001111100111000111001100111000111001111100000000000000110110",
+  "01000100000011111001110001110011110011100011100111110000000000000100010",
+  "01101100000111110011100011100111111001110001110011111000000000000110110",
+  "01111100001111100111000111001110011100111000111001111100000000000111110",
+  "01101100001111100111000111001110011100111000111001111100000000000110110",
+  "01000100000111110011100011100111111001110001110011111000000000000100010",
+  "01101100000011111001110001110011110011100011100111110000000000000110110",
+  "01111100000001111100111000111001100111000111001111100000000000000111110",
+  "01101100000000111110011100011100001110001110011111000000000000000110110",
+  "01000100000000011111001110001110011100011100111110000000000000000100010",
+  "01101100000000001111100111000111111000111001111100000000000000000110110",
+  "01111100000000000111110011100011110001110011111000000000000000000111110",
+  "01101100000000000011111001110001100011100111110000000000000000000110110",
+  "01000100000000000001111100111000000111001111100000000000000000000100010",
+  "01101100000000000000111110011110011110011111000000000000000000000110110",
+  "01111100000000000000011111001111111100111110000000000000000000000111110",
+  "01101100000000000000001111100011110001111100000000000000000000000110110",
+  "01000100000000000000000111110000000011111000000000000000000000000100010",
+  "01101100000000000000000011111000000111110000000000000000000000000110110",
+  "01111100000000000000000001111110011111100000000000000000000000000111110",
+  "01101100000000000000000000011111111110000000000000000000000000000110110",
+  "01000100000000000000000000000111111000000000000000000000000000000100010",
+  "01101100000000000000000000000000000000000000000000000000000000000110110",
+  "01111100000000000000000000000000000000000000000000000000000000000111110",
+  "01101100000000000000000000000000000000000000000000000000000000000110110",
+  "01000100000000000000000000000000000000000000000000000000000000000100010",
+  "01101100000000000000000000000000000000000000000000000000000000000110110",
+  "01111100000000000000000000000000000000000000000000000000000000000111110",
+  "011011011111000000000000000000000000000000000000000000000000111110110110",
+  "010001010000000000000000000000000000000000000000000000000000000010100010",
+  "01101101011101110000000000000000000000000000000000000000001110111010110110",
+  "01111101010101010000000000000000000000000000000000000000001010101010111110",
+  "01101101011001110000000000000000000000000000000000000000001110011010110110",
+  "010001010000110110000000000000000000000000000000000000000011011000010100010",
+  "0110110101110101011100000000000000000000000000000000000011101010111010110110",
+  "0111110101011000110100000000000000000000000000000000000010110001101010111110",
+  "0110110101101101101100000000000000000000000000000000000011011011011010110110",
+  "0100010100001010100000000000000000000000000000000000000000010101000010100010",
+  "011011010111000001110000000000000000000000000000000000000011100000111010110110",
+  "0111110101011010110101010000000000000000000000000000000101010110101101010111110",
+  "011011010110100010110111000000000000000000000000000000111011010001011010110110",
+  "010001010000110110000010000000000000000000000000000000010000011011000010100010",
+  "0110110101100111001101000000000000000000000000000000000001011001110011010110110",
+  "0111110101010101010101110000000000000000000000000000000111010101010101010111110",
+  "0110110101110111011101010000000000000000000000000000000101011101110111010110110",
+  "0100010100000000000000010000000000000000000000000000000100000000000000010100010",
+  "0110110111111111111111110000000000000000000000000000000111111111111111110110110",
+  "0111110000000000000000000000000000000000000000000000000000000000000000000111110",
+  "01111111111111111111111111111111111111111111111111111111111111111111110",
+  "01101110111011101110111011101110111011101110111011101110111011101110110",
+  "01000100010001000100010001000100010001000100010001000100010001000100010",
+  "01101110111011101110111011101110111011101110111011101110111011101110110",
+  "01111111111111111111111111111111111111111111111111111111111111111111110",
+  "00000000000000000000000000000000000000000000000000000000000000000000000",
+  "00000000000000000000000000000000000000000000000000000000000000000000000"
+];
+
+const NORM_RUNNER = RUNNER_ROWS.map(r => r.padEnd(71, '0').slice(0, 71));
+
+const DEFAULT_STATE = {
+  tab: 'sample',
+  gridRow: 0,
+  sampleDone: {},
+  sampleActiveRow: 1,
+  sampleZoom: 'md',
+  runnerDone: {},
+  runnerActiveRow: 1,
+  runnerZoom: 'md',
+  rangeMode: false,
+  rangeStart: null,
+  lastHint: 'Нажми на любую клеточку в схеме, чтобы отметить её провязанной.',
+  finishChecks: {}
+};
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('alarusse_cells_v2');
+    return raw ? { ...DEFAULT_STATE, ...JSON.parse(raw) } : { ...DEFAULT_STATE };
+  } catch (e) {
+    return { ...DEFAULT_STATE };
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('alarusse_cells_v2', JSON.stringify(state));
+  } catch (e) {}
+}
+
+function switchTab(tab) {
+  state.tab = tab;
+  state.rangeStart = null;
+  saveState();
+  render();
+}
+
+function toggleHelp(open) {
+  document.getElementById('helpModal').classList.toggle('open', open);
+}
+
+function toggleRangeMode() {
+  state.rangeMode = !state.rangeMode;
+  state.rangeStart = null;
+  state.lastHint = state.rangeMode
+    ? 'Режим серии: нажми 1-ю клетку, затем последнюю в этом же ряду.'
+    : 'Режим по 1 клетке: нажимай на каждую провязанную клетку.';
+  saveState();
+  render();
+}
+
+function setZoom(which, z) {
+  state[which] = z;
+  saveState();
+  render();
+}
+
+function computeRunHint(matrix, r, c) {
+  const rowStr = matrix[r - 1];
+  const val = rowStr[c];
+  const isOdd = r % 2 === 1;
+  const step = isOdd ? -1 : 1;
+  let run = 0;
+  let idx = c;
+  while (idx >= 0 && idx < rowStr.length && rowStr[idx] === val) {
+    run++;
+    idx += step;
+  }
+  const colHuman = c + 1;
+  const dirText = isOdd ? '← влево' : '→ вправо';
+  if (val === '0') {
+    return `Ряд ${r}, клетка №${colHuman} (${dirText}): пустая • подряд ещё ${run} пуст.`;
+  } else {
+    const sts = run * 3 + 1;
+    return `Ряд ${r}, клетка №${colHuman} (${dirText}): заполненная • подряд ещё ${run} заполн. (${sts} ПССН)`;
+  }
+}
+
+function handleCellTap(chartKey, r, c) {
+  const isSample = chartKey === 'sample';
+  const matrix = isSample ? SAMPLE_ROWS : NORM_RUNNER;
+  const doneMap = isSample ? state.sampleDone : state.runnerDone;
+  const activeKey = isSample ? 'sampleActiveRow' : 'runnerActiveRow';
+
+  state[activeKey] = r;
+
+  if (state.rangeMode) {
+    if (!state.rangeStart || state.rangeStart.r !== r) {
+      state.rangeStart = { r, c };
+      state.lastHint = `Ряд ${r}, старт: клетка №${c + 1}. Теперь нажми конечную клетку в этом же ряду.`;
+      render();
+      return;
+    } else {
+      const c1 = Math.min(state.rangeStart.c, c);
+      const c2 = Math.max(state.rangeStart.c, c);
+      const targetVal = !(doneMap[`${r}_${state.rangeStart.c}`] && doneMap[`${r}_${c}`]);
+      for (let i = c1; i <= c2; i++) {
+        if (targetVal) doneMap[`${r}_${i}`] = true;
+        else delete doneMap[`${r}_${i}`];
+      }
+      state.rangeStart = null;
+      state.lastHint = computeRunHint(matrix, r, c);
+      saveState();
+      render();
+      return;
+    }
+  }
+
+  const key = `${r}_${c}`;
+  if (doneMap[key]) {
+    delete doneMap[key];
+  } else {
+    doneMap[key] = true;
+  }
+  state.lastHint = computeRunHint(matrix, r, c);
+  saveState();
+  render();
+}
+
+function completeWholeRow(chartKey, markDone) {
+  const isSample = chartKey === 'sample';
+  const matrix = isSample ? SAMPLE_ROWS : NORM_RUNNER;
+  const doneMap = isSample ? state.sampleDone : state.runnerDone;
+  const activeKey = isSample ? 'sampleActiveRow' : 'runnerActiveRow';
+  const r = state[activeKey];
+  const cols = matrix[0].length;
+
+  for (let c = 0; c < cols; c++) {
+    if (markDone) doneMap[`${r}_${c}`] = true;
+    else delete doneMap[`${r}_${c}`];
+  }
+  if (markDone && r < matrix.length) {
+    state[activeKey] = r + 1;
+  }
+  state.rangeStart = null;
+  state.lastHint = markDone
+    ? `Ряд ${r} полностью отмечен! Перешли к ряду ${state[activeKey]}.`
+    : `Отметки с ряда ${r} сняты.`;
+  saveState();
+  render();
+}
+
+function shiftActiveRow(chartKey, delta) {
+  const isSample = chartKey === 'sample';
+  const maxR = isSample ? SAMPLE_ROWS.length : NORM_RUNNER.length;
+  const activeKey = isSample ? 'sampleActiveRow' : 'runnerActiveRow';
+  state[activeKey] = Math.max(1, Math.min(maxR, state[activeKey] + delta));
+  state.rangeStart = null;
+  saveState();
+  render();
+  scrollToActiveRow();
+}
+
+function jumpRow(chartKey) {
+  const val = parseInt(document.getElementById('jumpInp').value, 10);
+  const maxR = chartKey === 'sample' ? SAMPLE_ROWS.length : NORM_RUNNER.length;
+  if (!isNaN(val) && val >= 1 && val <= maxR) {
+    const activeKey = chartKey === 'sample' ? 'sampleActiveRow' : 'runnerActiveRow';
+    state[activeKey] = val;
+    saveState();
+    render();
+    scrollToActiveRow();
+  }
+}
+
+function scrollToActiveRow() {
+  setTimeout(() => {
+    const el = document.querySelector('tr.active-row');
+    if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, 50);
+}
+
+function renderInteractiveChart(chartKey) {
+  const isSample = chartKey === 'sample';
+  const matrix = isSample ? SAMPLE_ROWS : NORM_RUNNER;
+  const doneMap = isSample ? state.sampleDone : state.runnerDone;
+  const activeRow = isSample ? state.sampleActiveRow : state.runnerActiveRow;
+  const zoomKey = isSample ? 'sampleZoom' : 'runnerZoom';
+  const zoom = state[zoomKey];
+  const totalRows = matrix.length;
+  const totalCols = matrix[0].length;
+  const totalCells = totalRows * totalCols;
+  const doneCount = Object.keys(doneMap).length;
+  const pct = Math.round((doneCount / totalCells) * 100);
+
+  let rowDoneCount = 0;
+  for (let c = 0; c < totalCols; c++) {
+    if (doneMap[`${activeRow}_${c}`]) rowDoneCount++;
+  }
+  const isOdd = activeRow % 2 === 1;
+
+  let headerHtml = '<tr><th class="col-hdr">Ряд</th>';
+  for (let c = 1; c <= totalCols; c++) {
+    const label = (c === 1 || c % 5 === 0) ? c : '';
+    headerHtml += `<th class="col-hdr">${label}</th>`;
+  }
+  headerHtml += '</tr>';
+
+  let bodyHtml = '';
+  for (let r = totalRows; r >= 1; r--) {
+    const rowStr = matrix[r - 1];
+    const trClasses = [];
+    if (r === activeRow) trClasses.push('active-row');
+    if (r % 10 === 0) trClasses.push('major-top');
+    bodyHtml += `<tr class="${trClasses.join(' ')}">`;
+    bodyHtml += `<td class="row-hdr" onclick="shiftActiveRow('${chartKey}', ${r - activeRow})">${r}</td>`;
+    for (let c = 0; c < totalCols; c++) {
+      const cls = ['cell'];
+      if (rowStr[c] === '1') cls.push('filled');
+      if (doneMap[`${r}_${c}`]) cls.push('done');
+      if (c > 0 && c % 10 === 0) cls.push('major-left');
+      if (state.rangeStart && state.rangeStart.r === r && state.rangeStart.c === c) cls.push('range-start');
+      bodyHtml += `<td class="${cls.join(' ')}" onclick="handleCellTap('${chartKey}', ${r}, ${c})"></td>`;
+    }
+    bodyHtml += '</tr>';
+  }
+
+  return `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <h2 class="card-title">${isSample ? 'Образец узора (21 × 23)' : 'Скатерть «À la russe» (71 × 194)'}</h2>
+        <span class="muted">${isSample ? 'Набор 64 ВП' : 'Набор 214 ВП'}</span>
+      </div>
+
+      <div class="progress-header">
+        <span>Клеточек провязано: ${doneCount} из ${totalCells}</span>
+        <span>${pct}%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+
+      <div class="status-banner">
+        <div class="status-top">
           <div>
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-terracotta">Тренировка руки</span>
-            <h2 class="text-lg font-bold text-espresso mt-0.5">Образец филейной сетки</h2>
+            <span class="row-big">Ряд ${activeRow}</span>
+            <span class="muted" style="margin-left:6px;">(${rowDoneCount}/${totalCols} кл.)</span>
           </div>
-          <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-linenDark text-espresso" id="s1-badge">0 / 9 рядов</span>
-        </div>
-        <div class="mt-3 p-3 rounded-xl bg-linen border border-borderWarm/80 text-xs space-y-1.5 text-espresso">
-          <p>• <strong>Набор:</strong> <span class="font-semibold text-terracottaDark">37 воздушных петель</span> (12×3 + 1).</p>
-          <p>• <strong>1-й ряд:</strong> 5 ВП подъёма + первый ПССН в <strong>9-ю петлю</strong> от крючка.</p>
-          <p>• <strong>Далее:</strong> 2 ВП, пропустить 2 петли, 1 ПССН в 3-ю (итого 12 пустых клеток).</p>
-          <p>• <strong>Ориентир:</strong> готовый квадрат ~8×7 см для проверки плотности.</p>
-        </div>
-      </div>
-
-      <!-- Stage 1 Big Action Counter -->
-      <div class="bg-white rounded-2xl p-5 border border-borderWarm shadow-xs text-center space-y-4">
-        <div>
-          <p class="text-xs uppercase tracking-wider text-espressoLight font-semibold">Текущий ряд сетки</p>
-          <div id="s1-current-display" class="text-4xl font-bold text-espresso mt-1">Ряд 1 из 9</div>
-          <p id="s1-direction-hint" class="text-xs font-medium text-terracotta mt-1">← Вяжем справа налево (12 пустых клеток)</p>
-        </div>
-
-        <div class="w-full bg-linenDark h-2.5 rounded-full overflow-hidden">
-          <div id="s1-progress-bar" class="bg-sage h-full rounded-full transition-all duration-300" style="width: 0%"></div>
-        </div>
-
-        <div class="flex gap-2.5">
-          <button onclick="stepStage1(-1)" class="btn-tactile w-16 h-14 rounded-2xl bg-linen border border-borderWarm text-espresso font-bold text-lg flex items-center justify-center" aria-label="Отменить ряд">
-            −1
-          </button>
-          <button onclick="stepStage1(1)" id="s1-main-btn" class="btn-tactile flex-1 h-14 rounded-2xl bg-terracotta hover:bg-terracottaDark text-white font-semibold text-base shadow-sm flex items-center justify-center gap-2">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-            </svg>
-            <span id="s1-btn-text">Ряд 1 связан (+1)</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- 9 Rows Checklist -->
-      <div class="bg-white rounded-2xl p-4 border border-borderWarm shadow-xs">
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-sm font-bold text-espresso">Чек-лист рядов (1–9)</h3>
-          <button onclick="resetStage1()" class="text-xs text-espressoLight underline">Сбросить</button>
-        </div>
-        <div id="s1-rows-list" class="grid grid-cols-3 gap-2"></div>
-      </div>
-    </section>
-
-    <!-- ==================== STAGE 2: PATTERN SAMPLE (21x23) ==================== -->
-    <section id="view-stage2" class="stage-view hidden space-y-4">
-      <!-- Setup Card -->
-      <div class="bg-white rounded-2xl p-4 border border-borderWarm shadow-xs">
-        <div class="flex items-start justify-between gap-2">
-          <div>
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-terracotta">Учимся читать узор</span>
-            <h2 class="text-lg font-bold text-espresso mt-0.5">Угловой образец (21×23)</h2>
-          </div>
-          <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-linenDark text-espresso" id="s2-badge">0 / 23 рядов</span>
-        </div>
-        <div class="mt-3 p-3 rounded-xl bg-linen border border-borderWarm/80 text-xs space-y-1 text-espresso">
-          <p>• <strong>Набор:</strong> <span class="font-semibold text-terracottaDark">64 ВП</span> (21×3 + 1) + 5 ВП подъёма (крючок в 9-ю петлю).</p>
-          <p>• <strong>Пустая клетка (□):</strong> 2 ВП + 1 ПССН. &nbsp;<strong>Заполненная (■):</strong> 4 ПССН подряд.</p>
-          <p>• <strong>Важно:</strong> в конце каждого ряда делаем 5 ВП подъёма и поворачиваем работу.</p>
-        </div>
-      </div>
-
-      <!-- Active Row Decoder Card -->
-      <div class="bg-white rounded-2xl p-5 border border-borderWarm shadow-xs space-y-4">
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-xs uppercase tracking-wider text-espressoLight font-semibold">Активный ряд</p>
-            <h3 id="s2-current-title" class="text-3xl font-bold text-espresso mt-0.5">Ряд 1 из 23</h3>
-          </div>
-          <div id="s2-dir-pill" class="px-3 py-1.5 rounded-xl bg-terracottaLight text-terracottaDark text-xs font-bold border border-terracotta/20">
-            ← Справа налево
-          </div>
-        </div>
-
-        <!-- Decoded Row Instructions -->
-        <div class="p-3.5 rounded-2xl bg-linen border border-borderWarm">
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-espressoLight">Диктовка по клеткам (21 шт.):</span>
-            <span id="s2-row-type" class="text-[11px] font-medium text-sage">Нечётный ряд</span>
-          </div>
-          <p id="s2-decoded-text" class="text-sm font-semibold text-espresso leading-relaxed">
-            21 пустая клетка
-          </p>
-        </div>
-
-        <!-- Mini Visual Grid of 21x23 Sample -->
-        <div class="space-y-1.5">
-          <div class="flex items-center justify-between text-[11px] text-espressoLight">
-            <span>Схема образца (подсвечен текущий ряд)</span>
-            <span>■ заполн. / □ пустая</span>
-          </div>
-          <div class="p-2 bg-linen rounded-xl border border-borderWarm overflow-x-auto flex justify-center">
-            <div id="s2-mini-grid" class="inline-grid gap-[1px] bg-borderWarm p-[1px] rounded-sm" style="grid-template-columns: repeat(21, minmax(0, 1fr));"></div>
-          </div>
-        </div>
-
-        <div class="flex gap-2.5 pt-1">
-          <button onclick="stepStage2(-1)" class="btn-tactile w-16 h-14 rounded-2xl bg-linen border border-borderWarm text-espresso font-bold text-lg flex items-center justify-center" aria-label="Назад на ряд">
-            −1
-          </button>
-          <button onclick="stepStage2(1)" id="s2-main-btn" class="btn-tactile flex-1 h-14 rounded-2xl bg-terracotta hover:bg-terracottaDark text-white font-semibold text-base shadow-sm flex items-center justify-center gap-2">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-            </svg>
-            <span id="s2-btn-text">Ряд 1 связан (+1)</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- All 23 Rows List -->
-      <div class="bg-white rounded-2xl p-4 border border-borderWarm shadow-xs">
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-sm font-bold text-espresso">Все 23 ряда образца</h3>
-          <button onclick="resetStage2()" class="text-xs text-espressoLight underline">Сбросить</button>
-        </div>
-        <div id="s2-rows-list" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
-      </div>
-    </section>
-
-    <!-- ==================== STAGE 3: MAIN TABLECLOTH (194 ROWS) ==================== -->
-    <section id="view-stage3" class="stage-view space-y-4">
-      <!-- Setup & Yarn Ball Card -->
-      <div class="bg-white rounded-2xl p-4 border border-borderWarm shadow-xs space-y-3">
-        <div class="flex items-start justify-between gap-2">
-          <div>
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-terracotta">Основное изделие • 120×47 см</span>
-            <h2 class="text-lg font-bold text-espresso mt-0.5">Скатерть «À la russe»</h2>
-          </div>
-          <div class="text-right">
-            <span id="s3-percent-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-sageLight text-sage">0%</span>
-          </div>
-        </div>
-
-        <div class="p-3 rounded-xl bg-linen border border-borderWarm/80 text-xs text-espresso flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <span class="text-espressoLight">Набор цепочки:</span>
-            <strong class="text-terracottaDark">214 ВП</strong> (71 клетка × 3 + 1) + 5 ВП подъёма
-          </div>
-        </div>
-
-        <!-- Yarn Skein Tracker -->
-        <div class="flex items-center justify-between pt-1 border-t border-borderWarm/60">
-          <span class="text-xs font-medium text-espressoLight">Моток пряжи (расход ~2,5 шт.):</span>
-          <div class="flex gap-1.5" id="skein-selector">
-            <button onclick="setSkein(1)" data-skein="1" class="skein-btn btn-tactile px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all">№ 1</button>
-            <button onclick="setSkein(2)" data-skein="2" class="skein-btn btn-tactile px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all">№ 2</button>
-            <button onclick="setSkein(3)" data-skein="3" class="skein-btn btn-tactile px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all">№ 3</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- HERO ROW COUNTER CARD -->
-      <div class="bg-white rounded-3xl p-5 border border-borderWarm shadow-sm space-y-4">
-        <div class="flex items-center justify-between">
-          <span id="s3-section-label" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-linenDark text-espresso">
-            Нижняя рамка (ряды 1–7)
+          <span class="dir-pill ${isOdd ? 'dir-left' : 'dir-right'}">
+            ${isOdd ? '← Справа налево' : '→ Слева направо'}
           </span>
-          <button onclick="openModal('jumpModal')" class="text-xs font-medium text-terracotta hover:underline flex items-center gap-1">
-            <span>Перейти к ряду</span>
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" />
-            </svg>
-          </button>
         </div>
+        <div class="hint-line">${state.lastHint}</div>
+      </div>
 
-        <!-- Big Row Number -->
-        <div class="text-center py-1">
-          <div id="s3-row-hero" class="text-5xl font-bold text-espresso tracking-tight">
-            Ряд <span id="s3-current-num" class="text-terracotta">1</span> <span class="text-2xl font-normal text-espressoLight">из 194</span>
-          </div>
-          <p id="s3-completed-sub" class="text-xs text-espressoLight mt-1.5">Связано рядов: 0 • Осталось: 194</p>
+      <div class="toolbar">
+        <div class="tool-group">
+          <button class="btn-tool ${!state.rangeMode ? 'active' : ''}" onclick="if(state.rangeMode)toggleRangeMode()">По 1 клетке</button>
+          <button class="btn-tool ${state.rangeMode ? 'active' : ''}" onclick="if(!state.rangeMode)toggleRangeMode()">Серия (от–до)</button>
         </div>
-
-        <!-- Progress Bar -->
-        <div class="w-full bg-linenDark h-3 rounded-full overflow-hidden p-0.5">
-          <div id="s3-progress-bar" class="bg-sage h-full rounded-full transition-all duration-300" style="width: 0%"></div>
-        </div>
-
-        <!-- Direction Banner -->
-        <div id="s3-direction-box" class="p-3.5 rounded-2xl bg-terracottaLight border border-terracotta/25 flex items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <div id="s3-dir-arrow" class="w-10 h-10 rounded-xl bg-terracotta text-white flex items-center justify-center font-bold text-xl shrink-0">
-              ←
-            </div>
-            <div>
-              <p id="s3-dir-title" class="text-sm font-bold text-espresso">Читаем схему СПРАВА НАЛЕВО</p>
-              <p class="text-[11px] text-espressoLight">Нечётный ряд • Полотно повернули, схема лежит прямо</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Giant Primary Thumb Button + Undo -->
-        <div class="flex gap-2.5 pt-1">
-          <button onclick="stepMainRow(-1)" class="btn-tactile w-16 h-16 rounded-2xl bg-linen border border-borderWarm text-espresso font-bold text-lg flex flex-col items-center justify-center shrink-0" aria-label="Отменить предыдущий ряд">
-            <span>−1</span>
-            <span class="text-[9px] font-normal text-espressoLight">назад</span>
-          </button>
-          <button onclick="stepMainRow(1)" id="s3-main-btn" class="btn-tactile flex-1 h-16 rounded-2xl bg-terracotta hover:bg-terracottaDark text-white font-bold text-lg shadow-md flex items-center justify-center gap-2.5">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-            </svg>
-            <span id="s3-btn-label">Ряд 1 связан (+1)</span>
-          </button>
-        </div>
-
-        <!-- Quick Row Note -->
-        <div class="pt-1">
-          <div class="flex items-center gap-2 bg-linen rounded-xl px-3 py-2 border border-borderWarm/80">
-            <svg class="w-4 h-4 text-espressoLight shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z" />
-            </svg>
-            <input type="text" id="s3-row-note-input" onchange="saveCurrentRowNote(this.value)" placeholder="Заметка к этому ряду (напр., новый моток)..." class="w-full bg-transparent text-xs text-espresso placeholder-espressoLight/70 focus:outline-none" />
-          </div>
+        <div class="tool-group">
+          <button class="btn-tool ${zoom === 'sm' ? 'active' : ''}" onclick="setZoom('${zoomKey}','sm')">Мелко</button>
+          <button class="btn-tool ${zoom === 'md' ? 'active' : ''}" onclick="setZoom('${zoomKey}','md')">Средне</button>
+          <button class="btn-tool ${zoom === 'lg' ? 'active' : ''}" onclick="setZoom('${zoomKey}','lg')">Крупно</button>
         </div>
       </div>
 
-      <!-- INTERACTIVE CHART RULER CARD -->
-      <div class="bg-white rounded-2xl p-4 border border-borderWarm shadow-xs space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <h3 class="text-sm font-bold text-espresso flex items-center gap-1.5">
-              <span>Интерактивная линейка по схеме</span>
-            </h3>
-            <p class="text-[11px] text-espressoLight">Полоска сама двигается на текущий ряд (<span id="ruler-row-indicator">1</span> из 194)</p>
-          </div>
-          <label class="btn-tactile cursor-pointer px-3 py-1.5 rounded-xl bg-linen border border-borderWarm text-xs font-semibold text-espresso hover:bg-linenDark">
-            <span id="upload-chart-label">Загрузить схему</span>
-            <input type="file" accept="image/*" class="hidden" onchange="handleChartUpload(event)" />
-          </label>
+      <div class="toolbar">
+        <div class="tool-group">
+          <button class="btn-tool" onclick="shiftActiveRow('${chartKey}', -1)">↓ Ряд −1</button>
+          <button class="btn-tool" onclick="shiftActiveRow('${chartKey}', 1)">↑ Ряд +1</button>
+          <button class="btn-tool" onclick="scrollToActiveRow()">К ряду</button>
         </div>
-
-        <!-- Chart Viewer Area -->
-        <div id="chart-container" class="relative w-full rounded-xl border border-borderWarm bg-linen overflow-hidden">
-          <!-- Placeholder before user attaches image -->
-          <div id="chart-placeholder" class="p-6 text-center space-y-2.5">
-            <div class="w-11 h-11 rounded-2xl bg-white border border-borderWarm mx-auto flex items-center justify-center text-terracotta">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
-              </svg>
-            </div>
-            <p class="text-xs font-semibold text-espresso">Прикрепи картинку общей схемы из галереи</p>
-            <p class="text-[11px] text-espressoLight max-w-xs mx-auto leading-relaxed">
-              Загрузи скриншот «скатерть общ» один раз — он сохранится в памяти телефона, а поверх появится подвижная линейка-подсветка рядов.
-            </p>
-          </div>
-
-          <!-- Uploaded Chart + Moving Ruler -->
-          <div id="chart-viewer" class="hidden relative overflow-x-auto">
-            <div id="chart-zoom-wrapper" class="relative w-full transition-all duration-200">
-              <img id="chart-img" src="" alt="Схема скатерти À la russe" class="w-full h-auto block select-none" />
-              <!-- Moving Row Highlight Strip -->
-              <div id="chart-ruler-band" class="pointer-events-none absolute left-0 right-0 border-y-2 border-terracotta bg-terracotta/25 shadow-xs transition-all duration-200 flex items-center justify-between px-1.5" style="bottom: 2%; height: 6px;">
-                <span id="ruler-tag-left" class="text-[9px] font-bold bg-terracotta text-white px-1 rounded-xs leading-tight">1</span>
-                <span id="ruler-tag-right" class="text-[9px] font-bold bg-terracotta text-white px-1 rounded-xs leading-tight">←</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Ruler Controls (shown when chart is loaded) -->
-        <div id="chart-controls" class="hidden space-y-2.5 pt-1">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex gap-1.5">
-              <button onclick="toggleChartZoom()" id="zoom-btn" class="btn-tactile px-2.5 py-1.5 rounded-lg bg-linen border border-borderWarm text-xs font-medium text-espresso">
-                🔍 Увеличить (2×)
-              </button>
-              <button onclick="toggleCalibration()" class="btn-tactile px-2.5 py-1.5 rounded-lg bg-linen border border-borderWarm text-xs font-medium text-espresso">
-                ⚙️ Подровнять линейку
-              </button>
-            </div>
-            <button onclick="removeChartImage()" class="text-[11px] text-espressoLight underline">Удалить фото</button>
-          </div>
-
-          <!-- Calibration sliders to align top/bottom grid edges -->
-          <div id="calibration-panel" class="hidden p-3 rounded-xl bg-linen border border-borderWarm space-y-2 text-xs">
-            <p class="font-semibold text-espresso">Настройка границ сетки на картинке:</p>
-            <div class="flex items-center justify-between gap-3">
-              <label class="text-espressoLight shrink-0">Низ (1-й ряд):</label>
-              <input type="range" id="cal-bottom" min="0" max="15" step="0.2" value="1.5" oninput="updateCalibration()" class="w-full accent-terracotta" />
-              <span id="cal-bottom-val" class="w-9 text-right font-mono">1.5%</span>
-            </div>
-            <div class="flex items-center justify-between gap-3">
-              <label class="text-espressoLight shrink-0">Верх (194-й):</label>
-              <input type="range" id="cal-top" min="0" max="15" step="0.2" value="1.5" oninput="updateCalibration()" class="w-full accent-terracotta" />
-              <span id="cal-top-val" class="w-9 text-right font-mono">1.5%</span>
-            </div>
-          </div>
+        <div class="tool-group">
+          <button class="btn-tool" onclick="completeWholeRow('${chartKey}', false)">Снять ряд</button>
+          <button class="btn-accent" onclick="completeWholeRow('${chartKey}', true)">✓ Весь ряд ${activeRow}</button>
         </div>
       </div>
 
-      <!-- SCROLLABLE 194-ROW CHECKLIST -->
-      <div class="bg-white rounded-2xl p-4 border border-borderWarm shadow-xs space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-espresso">Журнал рядов (1–194)</h3>
-          <div class="flex items-center gap-2">
-            <button onclick="scrollToCurrentRowInList()" class="text-xs font-medium text-terracotta">К текущему</button>
-            <span class="text-borderWarm">|</span>
-            <button onclick="resetStage3()" class="text-xs text-espressoLight underline">Сбросить</button>
+      ${!isSample ? `
+        <div class="toolbar">
+          <div class="jump-box">
+            <input type="number" id="jumpInp" min="1" max="194" placeholder="Ряд №" />
+            <button class="btn-tool" onclick="jumpRow('runner')">Перейти</button>
           </div>
+          <span class="muted">Нажимай на номер ряда слева, чтобы сделать его активным</span>
         </div>
+      ` : ''}
 
-        <!-- Quick Section Filter -->
-        <div class="flex gap-1.5 overflow-x-auto no-scrollbar text-[11px]">
-          <button onclick="filterRowsList('all')" data-filter="all" class="filter-pill px-2.5 py-1 rounded-lg font-semibold bg-espresso text-white">Все (194)</button>
-          <button onclick="filterRowsList('bottom')" data-filter="bottom" class="filter-pill px-2.5 py-1 rounded-lg font-medium bg-linen text-espressoLight">1–7 Рамка</button>
-          <button onclick="filterRowsList('part1')" data-filter="part1" class="filter-pill px-2.5 py-1 rounded-lg font-medium bg-linen text-espressoLight">8–92 Низ узора</button>
-          <button onclick="filterRowsList('part2')" data-filter="part2" class="filter-pill px-2.5 py-1 rounded-lg font-medium bg-linen text-espressoLight">93–187 Цветок</button>
-          <button onclick="filterRowsList('top')" data-filter="top" class="filter-pill px-2.5 py-1 rounded-lg font-medium bg-linen text-espressoLight">188–194 Рамка</button>
-        </div>
-
-        <div id="s3-rows-container" class="space-y-1.5 max-h-96 overflow-y-auto pr-1"></div>
-      </div>
-    </section>
-
-    <!-- ==================== STAGE 4: EDGING & BLOCKING ==================== -->
-    <section id="view-stage4" class="stage-view hidden space-y-4">
-      <div class="bg-white rounded-2xl p-4 border border-borderWarm shadow-xs">
-        <span class="text-[11px] font-semibold uppercase tracking-wider text-sage">Финишная прямая</span>
-        <h2 class="text-lg font-bold text-espresso mt-0.5">Обвязка по кругу и ВТО</h2>
-        <p class="text-xs text-espressoLight mt-1">Отмечай шаги по мере выполнения — после ВТО полотно выровняется и узор раскроется.</p>
-      </div>
-
-      <div id="s4-checklist" class="space-y-2.5"></div>
-    </section>
-
-  </main>
-
-  <!-- ==================== MODAL: CHEAT SHEET ==================== -->
-  <div id="cheatsheetModal" class="fixed inset-0 z-50 hidden bg-espresso/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeModalOnBackdrop(event, 'cheatsheetModal')">
-    <div class="bg-linen w-full max-w-lg rounded-t-3xl sm:rounded-3xl border border-borderWarm max-h-[88vh] flex flex-col shadow-xl overflow-hidden">
-      <div class="px-5 py-4 bg-white border-b border-borderWarm flex items-center justify-between">
-        <div>
-          <h3 class="text-base font-bold text-espresso">Шпаргалка новичка</h3>
-          <p class="text-xs text-espressoLight">Ключевые правила из МК «À la russe»</p>
-        </div>
-        <button onclick="closeModal('cheatsheetModal')" class="p-2 rounded-xl bg-linen text-espresso">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-      <div class="p-5 overflow-y-auto space-y-3 text-xs leading-relaxed text-espresso">
-        <div class="bg-white p-3.5 rounded-2xl border border-borderWarm space-y-1.5">
-          <h4 class="font-bold text-terracotta text-sm">1. Как вязать патентный столбик (ПССН)</h4>
-          <p>Он чуть выше обычного столбика с накидом — благодаря этому клетки получаются квадратными:</p>
-          <ol class="list-decimal list-inside space-y-1 text-espressoLight">
-            <li>Сделай <strong>накид</strong> и введи крючок в петлю, вытяни нить (на крючке <strong>3 петли</strong>).</li>
-            <li>Захвати нить и провяжи <strong>только 1-ю петлю</strong> (на крючке снова <strong>3 петли</strong>).</li>
-            <li>Провяжи <strong>2 петли</strong> (осталось 2 петли).</li>
-            <li>Провяжи <strong>последние 2 петли</strong>. Готово!</li>
-          </ol>
-        </div>
-
-        <div class="bg-white p-3.5 rounded-2xl border border-borderWarm space-y-1.5">
-          <h4 class="font-bold text-terracotta text-sm">2. Клетки и переход на новый ряд</h4>
-          <p>• <strong>Пустая клетка:</strong> 1 ПССН + 2 ВП + 1 ПССН.</p>
-          <p>• <strong>Заполненная клетка:</strong> 4 ПССН подряд (соседние клетки делят 1 общий столбик).</p>
-          <p>• <strong>Переход на новый ряд:</strong> в конце каждого ряда вяжем <strong>5 ВП подъёма</strong> и поворачиваем полотно.</p>
-        </div>
-
-        <div class="bg-white p-3.5 rounded-2xl border border-borderWarm space-y-1.5">
-          <h4 class="font-bold text-sage text-sm">3. Лайфхак: как не считать столбики</h4>
-          <p>Чтобы не сбиться на длинных участках заполненных клеток, смотри <strong>на пустые клетки через ряд ниже</strong>. Они хорошо видны как окошки и служат ориентиром, где должна закончиться сплошная полоса.</p>
-        </div>
-
-        <div class="bg-white p-3.5 rounded-2xl border border-borderWarm space-y-1.5">
-          <h4 class="font-bold text-terracotta text-sm">4. Если ошиблась на 1 столбик</h4>
-          <p>Если заметила нехватку 1 столбика спустя несколько рядов и не хочется распускать — просто сделай <strong>аккуратную прибавку</strong> (провяжи 2 ПССН в одно основание) в текущем ряду, чтобы вернуть рисунок на место.</p>
-        </div>
-
-        <div class="bg-white p-3.5 rounded-2xl border border-borderWarm space-y-1.5">
-          <h4 class="font-bold text-terracotta text-sm">5. Присоединение нового мотка</h4>
-          <p>Сложи концы старой и новой нити вместе, закрути в общую петельку, продень оба конца внутрь и затяни узелок — хвостики можно обрезать почти под корень.</p>
-        </div>
+      <div class="grid-viewport">
+        <table class="stitch-grid sz-${zoom}">
+          <thead>${headerHtml}</thead>
+          <tbody>${bodyHtml}</tbody>
+        </table>
       </div>
     </div>
-  </div>
+  `;
+}
 
-  <!-- ==================== MODAL: ADD TO HOME SCREEN ==================== -->
-  <div id="installModal" class="fixed inset-0 z-50 hidden bg-espresso/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeModalOnBackdrop(event, 'installModal')">
-    <div class="bg-linen w-full max-w-lg rounded-t-3xl sm:rounded-3xl border border-borderWarm p-5 space-y-4 shadow-xl">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-espresso">Иконка на экран телефона</h3>
-        <button onclick="closeModal('installModal')" class="p-2 rounded-xl bg-white border border-borderWarm text-espresso">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-      <p class="text-xs text-espressoLight leading-relaxed">
-        Чтобы не искать чат каждый раз, выведи этот счётчик на рабочий стол телефона как обычное приложение. Весь твой прогресс сохраняется прямо в телефоне!
-      </p>
-      <div class="bg-white p-3.5 rounded-2xl border border-borderWarm space-y-2.5 text-xs text-espresso">
-        <div>
-          <p class="font-bold text-terracotta">На iPhone (Safari):</p>
-          <p class="text-espressoLight mt-0.5">Нажми кнопку <strong>«Поделиться»</strong> (квадрат со стрелкой вверх внизу экрана) → пролистай ниже и выбери <strong>«На экран „Домой“»</strong> → «Добавить».</p>
+function render() {
+  document.querySelectorAll('.tab').forEach(el => {
+    el.classList.toggle('active', el.dataset.tab === state.tab);
+  });
+  const app = document.getElementById('app');
+
+  if (state.tab === 'grid') {
+    const cur = Math.min(state.gridRow + 1, 9);
+    const pct = Math.round((state.gridRow / 9) * 100);
+    app.innerHTML = `
+      <div class="card">
+        <h2 class="card-title">1. Тренировочная сетка (12 × 9 клеток)</h2>
+        <div class="muted">Набор <b>37 ВП</b>. Пустые клетки для отработки патентных столбиков (~8 × 7 см).</div>
+        <div class="progress-header"><span>Связано рядов</span><span>${state.gridRow} из 9 (${pct}%)</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <div class="status-banner" style="margin-top:12px;">
+          <div class="status-top">
+            <span class="row-big">Ряд ${state.gridRow >= 9 ? '9 / 9' : cur}</span>
+            <span class="dir-pill ${cur % 2 === 1 ? 'dir-left' : 'dir-right'}">${cur % 2 === 1 ? '← Справа налево' : '→ Слева направо'}</span>
+          </div>
+          <div class="hint-line">${cur === 1
+            ? '5 ВП подъёма, крючок в 9-ю петлю от крючка, далее 11 раз: 2 ВП + ПССН.'
+            : '5 ВП подъёма, поворот, 12 пустых клеток (2 ВП + ПССН в столбик предыдущего ряда).'}</div>
         </div>
-        <div class="pt-2 border-t border-borderWarm">
-          <p class="font-bold text-sage">На Android (Chrome):</p>
-          <p class="text-espressoLight mt-0.5">Нажми <strong>три точки</strong> в правом верхнем углу браузера → <strong>«Добавить на главный экран»</strong> (или «Установить приложение»).</p>
+        <div class="btn-row">
+          <button class="btn-big btn-minus" onclick="state.gridRow=Math.max(0,state.gridRow-1);saveState();render();">−1</button>
+          <button class="btn-big btn-plus" onclick="state.gridRow=Math.min(9,state.gridRow+1);saveState();render();">✓ Ряд ${cur} готов</button>
         </div>
       </div>
-      <button onclick="closeModal('installModal')" class="btn-tactile w-full py-3 rounded-2xl bg-espresso text-white text-xs font-semibold">
-        Понятно, спасибо!
-      </button>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL: JUMP TO ROW ==================== -->
-  <div id="jumpModal" class="fixed inset-0 z-50 hidden bg-espresso/50 backdrop-blur-xs flex items-center justify-center p-4" onclick="closeModalOnBackdrop(event, 'jumpModal')">
-    <div class="bg-white w-full max-w-xs rounded-3xl border border-borderWarm p-5 space-y-4 shadow-xl">
-      <h3 class="text-base font-bold text-espresso text-center">Перейти к ряду (1–194)</h3>
-      <input type="number" id="jump-row-input" min="1" max="194" placeholder="Например, 45" class="w-full text-center text-2xl font-bold py-3 rounded-2xl bg-linen border border-borderWarm text-espresso focus:outline-none focus:border-terracotta" />
-      <p class="text-[11px] text-espressoLight text-center">Все ряды до выбранного отметятся как связанные.</p>
-      <div class="flex gap-2">
-        <button onclick="closeModal('jumpModal')" class="btn-tactile flex-1 py-3 rounded-xl bg-linen text-espresso text-xs font-semibold">Отмена</button>
-        <button onclick="confirmJumpRow()" class="btn-tactile flex-1 py-3 rounded-xl bg-terracotta text-white text-xs font-semibold">Перейти</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-espresso text-white text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">
-    Сохранено
-  </div>
-
-  <script>
-    // ==================== DATA: 21x23 SAMPLE PATTERN MATRIX ====================
-    // Encoded row-by-row (row 1 at bottom -> row 23 at top, columns 1..21 left to right)
-    // 0 = empty cell (пустая), 1 = filled cell (заполненная)
-    const SAMPLE_ROWS_MATRIX = [
-      // Row 1: all 21 empty
-      [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-      // Row 2: 1 empty, 19 filled, 1 empty
-      [0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0],
-      // Row 3: border crosses bottom
-      [0,1,1,0,1,1,1,0,1,1,1,0,1,1,1,0,1,1,1,0,0],
-      // Row 4: border crosses middle
-      [0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0],
-      // Row 5: border crosses top
-      [0,1,1,0,1,1,1,0,1,1,1,0,1,1,1,0,1,1,1,0,0],
-      // Row 6: solid horizontal frame bar
-      [0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0],
-      // Row 7: vertical frame + empty gap
-      [0,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-      // Row 8: vertical frame + inner corner line
-      [0,1,1,0,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,0],
-      // Row 9: vertical frame + inner corner motif
-      [0,1,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,1,1,1,0],
-      // Row 10:
-      [0,1,1,0,1,1,0,1,0,1,0,1,0,0,0,1,1,1,0,0,0],
-      // Row 11:
-      [0,1,1,1,1,1,0,1,0,0,1,0,0,0,1,1,0,0,0,0,0],
-      // Row 12:
-      [0,1,1,0,1,1,0,1,0,1,0,1,1,1,0,0,0,1,1,1,0],
-      // Row 13:
-      [0,1,0,0,0,1,0,1,0,0,0,1,1,1,1,0,1,1,0,0,0],
-      // Row 14:
-      [0,1,1,0,1,1,0,1,1,0,0,1,1,1,0,1,1,0,0,0,0],
-      // Row 15:
-      [0,1,1,1,1,1,0,1,1,1,0,0,1,0,0,0,1,1,1,1,0],
-      // Row 16:
-      [0,1,1,0,1,1,0,1,1,0,0,1,1,0,1,0,0,1,1,1,0],
-      // Row 17:
-      [0,1,0,0,0,1,0,1,0,0,1,1,0,0,0,1,0,0,1,1,0],
-      // Row 18:
-      [0,1,1,0,1,1,0,1,1,1,1,0,0,1,0,0,1,0,0,0,0],
-      // Row 19:
-      [0,1,1,1,1,1,0,1,1,1,0,1,0,0,1,0,0,1,1,1,0],
-      // Row 20:
-      [0,1,0,0,0,1,0,1,1,0,1,1,0,1,1,0,0,1,1,1,0],
-      // Row 21:
-      [0,1,1,0,1,1,0,0,1,1,1,0,0,1,1,0,0,0,0,0,0],
-      // Row 22:
-      [0,1,1,1,1,1,0,1,1,1,0,0,1,1,0,0,0,0,0,0,0],
-      // Row 23: top empty row
-      [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+    `;
+  } else if (state.tab === 'sample') {
+    app.innerHTML = renderInteractiveChart('sample');
+  } else if (state.tab === 'runner') {
+    app.innerHTML = renderInteractiveChart('runner');
+  } else if (state.tab === 'finish') {
+    const steps = [
+      { id: 'f1', title: '1. Начало обвязки (без отрыва нити)', desc: 'После 194-го ряда набери 3 ВП подъёма и провяжи ещё 2 ПССН в ту же угловую клетку (всего 3 столбика).' },
+      { id: 'f2', title: '2. Стороны дорожки', desc: 'В каждую пустую клетку вяжи 2 ПССН, а в место соединения клеток (столбик) — 1 ПССН.' },
+      { id: 'f3', title: '3. Углы (4 угла)', desc: 'В каждую угловую клетку провязывай по 7 ПССН, чтобы полотно развернулось без стягивания. В первый угол в конце круга довяжи 4 ПССН.' },
+      { id: 'f4', title: '4. Соединение и заправка кончиков', desc: 'Замкни круг соединительной петлёй под косичку первого столбика, обрежь нить и иглой заправь хвостик.' },
+      { id: 'f5', title: '5. Замачивание (ВТО)', desc: 'Полностью замочи дорожку в чистой прохладной воде, аккуратно сожми руками (не выкручивай!).' },
+      { id: 'f6', title: '6. Сушка в рулоне и раскладка', desc: 'Заверни в махровое полотенце и прижми, затем разложи на горизонтальной сушилке до почти полного высыхания.' },
+      { id: 'f7', title: '7. Финальная глажка', desc: 'Прогладь слегка влажную дорожку утюгом на режиме для хлопка, аккуратно расправляя геометрию клеток.' }
     ];
-
-    // ==================== DATA: STAGE 4 FINISHING STEPS ====================
-    const STAGE4_STEPS = [
-      {
-        id: 'edge_start',
-        title: '1. Старт обвязки в углу (без отрыва нити)',
-        desc: 'Сразу после 194-го ряда набери 3 ВП подъёма и провяжи ещё 2 ПССН в ту же угловую клетку (итого 3 столбика в начале).'
-      },
-      {
-        id: 'edge_sides',
-        title: '2. Обвязка прямых сторон по кругу',
-        desc: 'В каждую пустую клетку вяжи по 2 ПССН, а в перемычку (границу) между клетками — 1 ПССН.'
-      },
-      {
-        id: 'edge_corners',
-        title: '3. Оформление уголков (по 7 ПССН)',
-        desc: 'В каждую угловую клетку провязывай по 7 ПССН, чтобы край красиво развернулся и не стягивался.'
-      },
-      {
-        id: 'edge_finish',
-        title: '4. Замыкание круга и заправка кончиков',
-        desc: 'В стартовый угол довяжи 4 ПССН (чтобы стало 7), соедини СС, обрежь нить и иглой сымитируй косичку.'
-      },
-      {
-        id: 'wto_soak',
-        title: '5. ВТО: замачивание и бережный отжим',
-        desc: 'Замочи скатерть в чистой воде, аккуратно сожми руками (не выкручивая!) и промокни в рулоне из полотенца.'
-      },
-      {
-        id: 'wto_iron',
-        title: '6. ВТО: сушка и утюжка с паром',
-        desc: 'Разложи на горизонтальной сушилке до лёгкой влажности, затем отгладь утюгом в режиме «Хлопок», расправляя края.'
-      }
-    ];
-
-    // ==================== STATE MANAGEMENT ====================
-    const STORAGE_KEY = 'alarusse_tracker_v1';
-    const CHART_IMG_KEY = 'alarusse_chart_img_v1';
-
-    let state = {
-      activeTab: 'stage3',
-      stage1Completed: 0, // 0..9
-      stage2Completed: 0, // 0..23
-      stage3Completed: 0, // 0..194 (current row to knit is stage3Completed + 1)
-      skeinNumber: 1,
-      rowNotes: {}, // { "12": "присоединила 2 моток" }
-      stage4Checks: {},
-      calBottom: 1.5,
-      calTop: 1.5,
-      chartZoomed: false,
-      rowsFilter: 'all'
-    };
-
-    function loadState() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          state = { ...state, ...JSON.parse(saved) };
-        }
-      } catch (e) {
-        console.warn('Не удалось прочитать сохранение', e);
-      }
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.warn('Ошибка сохранения прогресса', e);
-      }
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('opacity-0');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('opacity-0'), 1800);
-    }
-
-    // ==================== TAB NAVIGATION ====================
-    function switchTab(tabId) {
-      state.activeTab = tabId;
-      saveState();
-
-      document.querySelectorAll('.stage-view').forEach(el => el.classList.add('hidden'));
-      document.getElementById(`view-${tabId}`).classList.remove('hidden');
-
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        const isActive = btn.dataset.tab === tabId;
-        if (isActive) {
-          btn.className = 'tab-btn btn-tactile shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border bg-espresso text-white border-espresso shadow-xs';
-        } else {
-          btn.className = 'tab-btn btn-tactile shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border bg-white text-espressoLight border-borderWarm hover:text-espresso';
-        }
-      });
-
-      if (tabId === 'stage3') {
-        updateRulerPosition();
-      }
-    }
-
-    // ==================== STAGE 1 LOGIC ====================
-    function renderStage1() {
-      const done = state.stage1Completed;
-      const total = 9;
-      const current = Math.min(done + 1, total);
-      const pct = Math.round((done / total) * 100);
-
-      document.getElementById('s1-badge').textContent = `${done} / ${total} рядов`;
-      document.getElementById('s1-progress-bar').style.width = `${pct}%`;
-
-      if (done >= total) {
-        document.getElementById('s1-current-display').textContent = 'Сетка готова! 🎉';
-        document.getElementById('s1-direction-hint').textContent = 'Проверь размер (~8×7 см) и переходи ко 2-му этапу';
-        document.getElementById('s1-btn-text').textContent = 'Этап 1 завершён';
-      } else {
-        const isOdd = current % 2 === 1;
-        document.getElementById('s1-current-display').textContent = `Ряд ${current} из ${total}`;
-        document.getElementById('s1-direction-hint').textContent = `${isOdd ? '← Справа налево' : '→ Слева направо'} • 12 пустых клеток`;
-        document.getElementById('s1-btn-text').textContent = `Ряд ${current} связан (+1)`;
-      }
-
-      const listEl = document.getElementById('s1-rows-list');
-      listEl.innerHTML = '';
-      for (let r = 1; r <= total; r++) {
-        const isDone = r <= done;
-        const isCurrent = r === done + 1;
-        const btn = document.createElement('button');
-        btn.onclick = () => {
-          state.stage1Completed = isDone ? r - 1 : r;
-          saveState();
-          renderStage1();
-        };
-        btn.className = `btn-tactile py-2.5 px-2 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 ${
-          isDone
-            ? 'bg-sageLight border-sage/30 text-sage'
-            : isCurrent
-            ? 'bg-terracottaLight border-terracotta text-terracottaDark'
-            : 'bg-linen border-borderWarm text-espressoLight'
-        }`;
-        btn.innerHTML = `<span>${isDone ? '✓' : (r % 2 === 1 ? '←' : '→')}</span><span>Ряд ${r}</span>`;
-        listEl.appendChild(btn);
-      }
-    }
-
-    function stepStage1(delta) {
-      state.stage1Completed = Math.max(0, Math.min(9, state.stage1Completed + delta));
-      saveState();
-      renderStage1();
-      if (delta > 0 && navigator.vibrate) navigator.vibrate(25);
-    }
-
-    function resetStage1() {
-      state.stage1Completed = 0;
-      saveState();
-      renderStage1();
-      showToast('Счётчик сетки сброшен');
-    }
-
-    // ==================== STAGE 2 LOGIC ====================
-    function decodeSampleRow(rowIndex1Based) {
-      const rowArr = SAMPLE_ROWS_MATRIX[rowIndex1Based - 1];
-      const isOdd = rowIndex1Based % 2 === 1;
-      // Odd rows read right-to-left (index 20 -> 0); Even rows read left-to-right (0 -> 20)
-      const ordered = isOdd ? [...rowArr].reverse() : [...rowArr];
-
-      const groups = [];
-      let curVal = ordered[0];
-      let count = 1;
-      for (let i = 1; i < ordered.length; i++) {
-        if (ordered[i] === curVal) {
-          count++;
-        } else {
-          groups.push({ val: curVal, count });
-          curVal = ordered[i];
-          count = 1;
-        }
-      }
-      groups.push({ val: curVal, count });
-
-      return groups.map(g => {
-        if (g.val === 0) {
-          return `${g.count} ${g.count === 1 ? 'пустая' : 'пуст.'}`;
-        } else {
-          const stitches = g.count * 3 + 1;
-          return `${g.count} заполн. (${stitches} ст.)`;
-        }
-      }).join(' → ');
-    }
-
-    function renderStage2() {
-      const done = state.stage2Completed;
-      const total = 23;
-      const current = Math.min(done + 1, total);
-
-      document.getElementById('s2-badge').textContent = `${done} / ${total} рядов`;
-
-      if (done >= total) {
-        document.getElementById('s2-current-title').textContent = 'Образец готов! 🎉';
-        document.getElementById('s2-dir-pill').textContent = '✓ Все 23 ряда';
-        document.getElementById('s2-decoded-text').textContent = 'Отличная работа! Теперь принцип филейного узора освоен — можно начинать большую скатерть.';
-        document.getElementById('s2-btn-text').textContent = 'Образец завершён';
-      } else {
-        const isOdd = current % 2 === 1;
-        document.getElementById('s2-current-title').textContent = `Ряд ${current} из ${total}`;
-        document.getElementById('s2-dir-pill').textContent = isOdd ? '← Справа налево' : '→ Слева направо';
-        document.getElementById('s2-row-type').textContent = isOdd ? 'Нечётный ряд (←)' : 'Чётный ряд (→)';
-        document.getElementById('s2-decoded-text').textContent = decodeSampleRow(current);
-        document.getElementById('s2-btn-text').textContent = `Ряд ${current} связан (+1)`;
-      }
-
-      // Render 21x23 Mini Grid (from top row 23 down to row 1)
-      const gridEl = document.getElementById('s2-mini-grid');
-      gridEl.innerHTML = '';
-      for (let r = total; r >= 1; r--) {
-        const rowArr = SAMPLE_ROWS_MATRIX[r - 1];
-        const isCurrentRow = r === current && done < total;
-        const isDoneRow = r <= done;
-        for (let c = 0; c < 21; c++) {
-          const cell = document.createElement('div');
-          const filled = rowArr[c] === 1;
-          let bg = filled ? 'bg-espresso/75' : 'bg-white';
-          if (isCurrentRow) {
-            bg = filled ? 'bg-terracotta' : 'bg-terracottaLight';
-          } else if (isDoneRow) {
-            bg = filled ? 'bg-sage' : 'bg-sageLight/60';
-          }
-          cell.className = `w-2.5 h-2.5 sm:w-3 sm:h-3 ${bg}`;
-          gridEl.appendChild(cell);
-        }
-      }
-
-      // Render 23-Row List
-      const listEl = document.getElementById('s2-rows-list');
-      listEl.innerHTML = '';
-      for (let r = 1; r <= total; r++) {
-        const isDone = r <= done;
-        const isCurrent = r === current && done < total;
-        const isOdd = r % 2 === 1;
-        const item = document.createElement('div');
-        item.onclick = () => {
-          state.stage2Completed = isDone ? r - 1 : r;
-          saveState();
-          renderStage2();
-        };
-        item.className = `btn-tactile cursor-pointer p-3 rounded-xl border flex items-start justify-between gap-2.5 ${
-          isDone
-            ? 'bg-sageLight/70 border-sage/30 text-espresso'
-            : isCurrent
-            ? 'bg-terracottaLight border-terracotta text-espresso'
-            : 'bg-linen/60 border-borderWarm text-espresso'
-        }`;
-        item.innerHTML = `
-          <div class="flex items-start gap-2.5">
-            <div class="w-5 h-5 rounded-md mt-0.5 flex items-center justify-center text-xs font-bold shrink-0 ${
-              isDone ? 'bg-sage text-white' : isCurrent ? 'bg-terracotta text-white' : 'bg-white border border-borderWarm text-espressoLight'
-            }">
-              ${isDone ? '✓' : r}
-            </div>
-            <div>
-              <div class="text-xs font-bold">Ряд ${r} <span class="font-normal text-espressoLight">(${isOdd ? '← справа налево' : '→ слева направо'})</span></div>
-              <div class="text-[11px] text-espressoLight mt-0.5 leading-snug">${decodeSampleRow(r)}</div>
-            </div>
-          </div>
-        `;
-        listEl.appendChild(item);
-      }
-    }
-
-    function stepStage2(delta) {
-      state.stage2Completed = Math.max(0, Math.min(23, state.stage2Completed + delta));
-      saveState();
-      renderStage2();
-      if (delta > 0 && navigator.vibrate) navigator.vibrate(25);
-    }
-
-    function resetStage2() {
-      state.stage2Completed = 0;
-      saveState();
-      renderStage2();
-      showToast('Счётчик образца сброшен');
-    }
-
-    // ==================== STAGE 3 LOGIC (MAIN RUNNER 194 ROWS) ====================
-    function getSectionName(row) {
-      if (row <= 7) return 'Нижняя рамка с крестиками (ряды 1–7)';
-      if (row <= 92) return '1-я часть узора: ветвь и бутоны (8–92)';
-      if (row <= 187) return '2-я часть узора: крупный цветок (93–187)';
-      return 'Верхняя рамка с крестиками (188–194)';
-    }
-
-    function renderStage3() {
-      const done = state.stage3Completed;
-      const total = 194;
-      const current = Math.min(done + 1, total);
-      const pct = ((done / total) * 100).toFixed(1);
-
-      document.getElementById('s3-percent-badge').textContent = `${pct}%`;
-      document.getElementById('s3-progress-bar').style.width = `${pct}%`;
-
-      if (done >= total) {
-        document.getElementById('s3-current-num').textContent = '194';
-        document.getElementById('s3-completed-sub').textContent = 'Все 194 ряда связаны! Переходи к обвязке';
-        document.getElementById('s3-section-label').textContent = 'Полотно готово! 🎉';
-        document.getElementById('s3-btn-label').textContent = 'Все ряды связаны!';
-      } else {
-        document.getElementById('s3-current-num').textContent = current;
-        document.getElementById('s3-completed-sub').textContent = `Связано: ${done} из 194 • Осталось: ${total - done}`;
-        document.getElementById('s3-section-label').textContent = getSectionName(current);
-        document.getElementById('s3-btn-label').textContent = `Ряд ${current} связан (+1)`;
-
-        const isOdd = current % 2 === 1;
-        document.getElementById('s3-dir-arrow').textContent = isOdd ? '←' : '→';
-        document.getElementById('s3-dir-title').textContent = isOdd
-          ? 'Читаем схему СПРАВА НАЛЕВО'
-          : 'Читаем схему СЛЕВА НАПРАВО';
-      }
-
-      // Update Skein Buttons
-      document.querySelectorAll('.skein-btn').forEach(btn => {
-        const num = Number(btn.dataset.skein);
-        if (num === state.skeinNumber) {
-          btn.className = 'skein-btn btn-tactile px-2.5 py-1 rounded-lg text-xs font-semibold border bg-terracotta text-white border-terracotta';
-        } else {
-          btn.className = 'skein-btn btn-tactile px-2.5 py-1 rounded-lg text-xs font-semibold border bg-linen text-espressoLight border-borderWarm';
-        }
-      });
-
-      // Update Current Row Note Input
-      document.getElementById('s3-row-note-input').value = state.rowNotes[current] || '';
-
-      // Update Ruler
-      document.getElementById('ruler-row-indicator').textContent = current;
-      updateRulerPosition();
-
-      // Render Row List
-      renderMainRowsList();
-    }
-
-    function stepMainRow(delta) {
-      const next = Math.max(0, Math.min(194, state.stage3Completed + delta));
-      if (next === state.stage3Completed) return;
-      state.stage3Completed = next;
-      saveState();
-
-      const heroEl = document.getElementById('s3-row-hero');
-      heroEl.classList.remove('animate-pop');
-      void heroEl.offsetWidth;
-      heroEl.classList.add('animate-pop');
-
-      renderStage3();
-      if (delta > 0 && navigator.vibrate) navigator.vibrate(30);
-    }
-
-    function setSkein(num) {
-      state.skeinNumber = num;
-      saveState();
-      renderStage3();
-      showToast(`Активен моток № ${num}`);
-    }
-
-    function saveCurrentRowNote(text) {
-      const current = Math.min(state.stage3Completed + 1, 194);
-      const trimmed = text.trim();
-      if (trimmed) {
-        state.rowNotes[current] = trimmed;
-      } else {
-        delete state.rowNotes[current];
-      }
-      saveState();
-      renderMainRowsList();
-      showToast('Заметка к ряду сохранена');
-    }
-
-    function filterRowsList(filterKey) {
-      state.rowsFilter = filterKey;
-      document.querySelectorAll('.filter-pill').forEach(btn => {
-        if (btn.dataset.filter === filterKey) {
-          btn.className = 'filter-pill px-2.5 py-1 rounded-lg font-semibold bg-espresso text-white shrink-0';
-        } else {
-          btn.className = 'filter-pill px-2.5 py-1 rounded-lg font-medium bg-linen text-espressoLight shrink-0';
-        }
-      });
-      renderMainRowsList();
-    }
-
-    function renderMainRowsList() {
-      const container = document.getElementById('s3-rows-container');
-      const done = state.stage3Completed;
-      const current = Math.min(done + 1, 194);
-      const f = state.rowsFilter;
-
-      let start = 1, end = 194;
-      if (f === 'bottom') { start = 1; end = 7; }
-      else if (f === 'part1') { start = 8; end = 92; }
-      else if (f === 'part2') { start = 93; end = 187; }
-      else if (f === 'top') { start = 188; end = 194; }
-
-      const frag = document.createDocumentFragment();
-      for (let r = start; r <= end; r++) {
-        const isDone = r <= done;
-        const isCurrent = r === current && done < 194;
-        const isOdd = r % 2 === 1;
-        const note = state.rowNotes[r];
-
-        const rowDiv = document.createElement('div');
-        rowDiv.id = `main-row-item-${r}`;
-        rowDiv.onclick = () => {
-          state.stage3Completed = isDone ? r - 1 : r;
-          saveState();
-          renderStage3();
-        };
-        rowDiv.className = `btn-tactile cursor-pointer px-3 py-2.5 rounded-xl border flex items-center justify-between gap-2 ${
-          isDone
-            ? 'bg-sageLight/60 border-sage/25 text-espresso'
-            : isCurrent
-            ? 'bg-terracottaLight border-terracotta text-espresso'
-            : 'bg-linen/50 border-borderWarm/80 text-espresso'
-        }`;
-
-        rowDiv.innerHTML = `
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${
-              isDone ? 'bg-sage text-white' : isCurrent ? 'bg-terracotta text-white' : 'bg-white border border-borderWarm text-espressoLight'
-            }">
-              ${isDone ? '✓' : r}
-            </div>
-            <div class="truncate">
-              <div class="text-xs font-semibold flex items-center gap-1.5">
-                <span>Ряд ${r}</span>
-                <span class="text-[11px] font-normal text-espressoLight">${isOdd ? '← справа налево' : '→ слева направо'}</span>
+    app.innerHTML = `
+      <div class="card">
+        <h2 class="card-title">4. Финальная обвязка и ВТО</h2>
+        ${steps.map(s => {
+          const checked = !!state.finishChecks[s.id];
+          return `
+            <label class="checklist-item ${checked ? 'checked' : ''}">
+              <input type="checkbox" ${checked ? 'checked' : ''} onchange="state.finishChecks['${s.id}']=!state.finishChecks['${s.id}'];saveState();render();" />
+              <div>
+                <div style="font-weight:700;font-size:14px;">${s.title}</div>
+                <div class="muted">${s.desc}</div>
               </div>
-              ${note ? `<p class="text-[11px] text-terracottaDark truncate mt-0.5">📝 ${note}</p>` : ''}
-            </div>
-          </div>
-          ${r % 10 === 0 ? `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white border border-borderWarm text-espressoLight shrink-0">×10</span>` : ''}
-        `;
-        frag.appendChild(rowDiv);
-      }
+            </label>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+}
 
-      container.innerHTML = '';
-      container.appendChild(frag);
-    }
-
-    function scrollToCurrentRowInList() {
-      filterRowsList('all');
-      const current = Math.min(state.stage3Completed + 1, 194);
-      const el = document.getElementById(`main-row-item-${current}`);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
-    }
-
-    function confirmJumpRow() {
-      const val = parseInt(document.getElementById('jump-row-input').value, 10);
-      if (!isNaN(val) && val >= 1 && val <= 194) {
-        state.stage3Completed = val - 1;
-        saveState();
-        renderStage3();
-        closeModal('jumpModal');
-        showToast(`Перешли к ряду ${val}`);
-      }
-    }
-
-    function resetStage3() {
-      state.stage3Completed = 0;
-      saveState();
-      renderStage3();
-      showToast('Счётчик скатерти сброшен');
-    }
-
-    // ==================== CHART IMAGE & RULER OVERLAY ====================
-    function handleChartUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        // Compress slightly via canvas so it fits cleanly in localStorage
-        const img = new Image();
-        img.onload = function() {
-          const canvas = document.createElement('canvas');
-          const maxW = 1400;
-          const scale = img.width > maxW ? maxW / img.width : 1;
-          canvas.width = img.width * scale;
-          canvas.height = img.height * scale;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
-          try {
-            localStorage.setItem(CHART_IMG_KEY, dataUrl);
-          } catch (err) {
-            showToast('Картинка большая — сохранена на текущую сессию');
-          }
-          displayChartImage(dataUrl);
-          showToast('Схема загружена! Линейка активна');
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function displayChartImage(dataUrl) {
-      document.getElementById('chart-img').src = dataUrl;
-      document.getElementById('chart-placeholder').classList.add('hidden');
-      document.getElementById('chart-viewer').classList.remove('hidden');
-      document.getElementById('chart-controls').classList.remove('hidden');
-      document.getElementById('upload-chart-label').textContent = 'Заменить фото';
-      updateRulerPosition();
-    }
-
-    function removeChartImage() {
-      localStorage.removeItem(CHART_IMG_KEY);
-      document.getElementById('chart-img').src = '';
-      document.getElementById('chart-placeholder').classList.remove('hidden');
-      document.getElementById('chart-viewer').classList.add('hidden');
-      document.getElementById('chart-controls').classList.add('hidden');
-      document.getElementById('upload-chart-label').textContent = 'Загрузить схему';
-      showToast('Фото схемы удалено');
-    }
-
-    function updateRulerPosition() {
-      const band = document.getElementById('chart-ruler-band');
-      if (!band) return;
-
-      const current = Math.min(state.stage3Completed + 1, 194);
-      const isOdd = current % 2 === 1;
-      const bottomMargin = Number(state.calBottom);
-      const topMargin = Number(state.calTop);
-      const usableHeight = Math.max(10, 100 - bottomMargin - topMargin);
-      const rowHeightPct = usableHeight / 194;
-      const bottomPos = bottomMargin + (current - 1) * rowHeightPct;
-
-      band.style.bottom = `${bottomPos}%`;
-      band.style.height = `${Math.max(rowHeightPct, 0.7)}%`;
-      document.getElementById('ruler-tag-left').textContent = `Р.${current}`;
-      document.getElementById('ruler-tag-right').textContent = isOdd ? '←' : '→';
-    }
-
-    function toggleChartZoom() {
-      state.chartZoomed = !state.chartZoomed;
-      const wrapper = document.getElementById('chart-zoom-wrapper');
-      const btn = document.getElementById('zoom-btn');
-      if (state.chartZoomed) {
-        wrapper.style.width = '200%';
-        btn.textContent = '🔍 По ширине экрана';
-      } else {
-        wrapper.style.width = '100%';
-        btn.textContent = '🔍 Увеличить (2×)';
-      }
-    }
-
-    function toggleCalibration() {
-      document.getElementById('calibration-panel').classList.toggle('hidden');
-    }
-
-    function updateCalibration() {
-      state.calBottom = parseFloat(document.getElementById('cal-bottom').value);
-      state.calTop = parseFloat(document.getElementById('cal-top').value);
-      document.getElementById('cal-bottom-val').textContent = `${state.calBottom}%`;
-      document.getElementById('cal-top-val').textContent = `${state.calTop}%`;
-      saveState();
-      updateRulerPosition();
-    }
-
-    // ==================== STAGE 4 LOGIC ====================
-    function renderStage4() {
-      const container = document.getElementById('s4-checklist');
-      container.innerHTML = '';
-
-      STAGE4_STEPS.forEach(step => {
-        const checked = !!state.stage4Checks[step.id];
-        const card = document.createElement('div');
-        card.onclick = () => {
-          state.stage4Checks[step.id] = !checked;
-          saveState();
-          renderStage4();
-        };
-        card.className = `btn-tactile cursor-pointer p-4 rounded-2xl border flex items-start gap-3 transition-all ${
-          checked
-            ? 'bg-sageLight/80 border-sage/30'
-            : 'bg-white border-borderWarm shadow-xs'
-        }`;
-        card.innerHTML = `
-          <div class="w-6 h-6 rounded-lg mt-0.5 flex items-center justify-center text-xs font-bold shrink-0 ${
-            checked ? 'bg-sage text-white' : 'bg-linen border border-borderWarm text-transparent'
-          }">✓</div>
-          <div>
-            <h3 class="text-sm font-bold ${checked ? 'text-sage line-through' : 'text-espresso'}">${step.title}</h3>
-            <p class="text-xs text-espressoLight mt-1 leading-relaxed">${step.desc}</p>
-          </div>
-        `;
-        container.appendChild(card);
-      });
-    }
-
-    // ==================== MODALS ====================
-    function openModal(id) {
-      document.getElementById(id).classList.remove('hidden');
-      if (id === 'jumpModal') {
-        const inp = document.getElementById('jump-row-input');
-        inp.value = Math.min(state.stage3Completed + 1, 194);
-        setTimeout(() => inp.focus(), 50);
-      }
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
-    }
-
-    function closeModalOnBackdrop(e, id) {
-      if (e.target.id === id) closeModal(id);
-    }
-
-    // ==================== INIT ====================
-    window.addEventListener('DOMContentLoaded', () => {
-      loadState();
-
-      // Restore calibration slider values
-      document.getElementById('cal-bottom').value = state.calBottom;
-      document.getElementById('cal-top').value = state.calTop;
-      document.getElementById('cal-bottom-val').textContent = `${state.calBottom}%`;
-      document.getElementById('cal-top-val').textContent = `${state.calTop}%`;
-
-      // Restore uploaded chart image if saved
-      const savedImg = localStorage.getItem(CHART_IMG_KEY);
-      if (savedImg) {
-        displayChartImage(savedImg);
-      }
-
-      renderStage1();
-      renderStage2();
-      renderStage3();
-      renderStage4();
-      switchTab(state.activeTab || 'stage3');
-    });
-  </script>
+render();
+</script>
 </body>
 </html>
