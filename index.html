@@ -2,11 +2,11 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="À la russe" />
-  <title>À la russe — Интерактивная схема</title>
+  <title>À la russe — Схема</title>
   <style>
     :root {
       --bg: #faf8f5;
@@ -15,7 +15,6 @@
       --primary-dark: #5e412f;
       --primary-soft: #f3ece6;
       --accent: #3d6b58;
-      --accent-soft: #e6f0ec;
       --done-empty: #cde6da;
       --done-filled: #2f5e4b;
       --text: #2a2420;
@@ -27,23 +26,18 @@
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
-      user-select: none;
     }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 32px;
+      padding-bottom: 24px;
     }
     header {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: rgba(250, 248, 245, 0.96);
-      backdrop-filter: blur(8px);
+      background: var(--bg);
       border-bottom: 1px solid var(--border);
-      padding: 10px 14px 8px;
+      padding: 10px 12px 8px;
     }
     .top-bar {
       display: flex;
@@ -55,10 +49,6 @@
       margin: 0;
       font-size: 18px;
       font-weight: 700;
-    }
-    .subtitle {
-      font-size: 11.5px;
-      color: var(--muted);
     }
     .help-btn {
       background: var(--primary-soft);
@@ -93,129 +83,25 @@
       border-color: var(--primary);
     }
     main {
-      padding: 12px;
-      max-width: 760px;
-      margin: 0 auto;
+      padding: 10px;
     }
-    .card {
+    .chart-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 12px;
-      box-shadow: 0 2px 8px rgba(42, 36, 32, 0.03);
+      border-radius: 14px;
+      padding: 10px;
+      display: inline-block;
+      min-width: 100%;
     }
-    .card-title {
-      font-size: 15px;
-      font-weight: 700;
-      margin: 0 0 4px;
-    }
-    .muted {
+    .chart-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 600;
       color: var(--muted);
-      font-size: 12.5px;
-      line-height: 1.4;
-    }
-    .progress-header {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12.5px;
-      font-weight: 600;
-      margin: 8px 0 5px;
-    }
-    .progress-bar {
-      height: 8px;
-      background: var(--primary-soft);
-      border-radius: 99px;
-      overflow: hidden;
-    }
-    .progress-fill {
-      height: 100%;
-      background: var(--accent);
-      transition: width 0.2s ease;
-    }
-    .status-banner {
-      background: var(--primary-soft);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin: 10px 0;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .status-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .row-big {
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--primary-dark);
-    }
-    .dir-pill {
-      padding: 4px 9px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-    .dir-left { background: #e3ecf7; color: #1e4675; }
-    .dir-right { background: #f7e6e1; color: #7a3020; }
-    .hint-line {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text);
-      background: #fff;
-      padding: 7px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-    }
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-      justify-content: space-between;
-      margin: 8px 0;
-    }
-    .tool-group {
-      display: flex;
-      gap: 5px;
-      align-items: center;
-    }
-    .btn-tool {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text);
-      cursor: pointer;
-    }
-    .btn-tool.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-    .btn-accent {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 9px;
-      padding: 7px 11px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .grid-viewport {
-      overflow: auto;
-      max-height: 64vh;
-      border: 1.5px solid #cbbeb3;
-      border-radius: 12px;
-      background: #fff;
-      position: relative;
-      -webkit-overflow-scrolling: touch;
+      margin-bottom: 8px;
+      gap: 12px;
     }
     table.stitch-grid {
       border-collapse: collapse;
@@ -227,9 +113,6 @@
       border: 1px solid #d5ccc4;
     }
     table.stitch-grid th.col-hdr {
-      position: sticky;
-      top: 0;
-      z-index: 6;
       background: #f4efe9;
       font-size: 9px;
       color: var(--muted);
@@ -237,20 +120,14 @@
       font-weight: 700;
     }
     table.stitch-grid td.row-hdr {
-      position: sticky;
-      left: 0;
-      z-index: 5;
       background: #f4efe9;
       font-size: 10px;
       font-weight: 700;
       color: var(--primary-dark);
-      min-width: 28px;
       width: 28px;
+      min-width: 28px;
       border-right: 1.5px solid #b5a699;
-    }
-    table.stitch-grid tr.active-row td.row-hdr {
-      background: #e05a2b;
-      color: #fff;
+      cursor: pointer;
     }
     table.stitch-grid tr.major-top td {
       border-top: 2px solid #7d7066;
@@ -258,14 +135,12 @@
     table.stitch-grid td.major-left {
       border-left: 2px solid #7d7066;
     }
-    .sz-sm td.cell { width: 14px; min-width: 14px; height: 14px; }
-    .sz-md td.cell { width: 22px; min-width: 22px; height: 22px; }
-    .sz-lg td.cell { width: 30px; min-width: 30px; height: 30px; }
-
     td.cell {
+      width: 20px;
+      min-width: 20px;
+      height: 20px;
       background: var(--cell-empty);
       cursor: pointer;
-      position: relative;
     }
     td.cell.filled {
       background: var(--cell-filled);
@@ -278,7 +153,7 @@
     }
     td.cell.done::after {
       content: "✓";
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 800;
       color: #1c4233;
       display: block;
@@ -287,30 +162,14 @@
     td.cell.filled.done::after {
       color: #d8f3e7;
     }
-    .sz-sm td.cell.done::after {
-      content: "";
+    .simple-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      max-width: 540px;
+      margin: 0 auto;
     }
-    td.cell.range-start {
-      outline: 2.5px solid #e05a2b;
-      outline-offset: -2px;
-      z-index: 2;
-    }
-    .btn-row {
-      display: grid;
-      grid-template-columns: 72px 1fr;
-      gap: 10px;
-      margin-top: 10px;
-    }
-    button.btn-big {
-      border: none;
-      border-radius: 13px;
-      font-size: 16px;
-      font-weight: 700;
-      padding: 14px;
-      cursor: pointer;
-    }
-    .btn-minus { background: var(--primary-soft); color: var(--primary-dark); }
-    .btn-plus { background: var(--accent); color: #fff; }
     .checklist-item {
       display: flex;
       align-items: flex-start;
@@ -322,6 +181,22 @@
     .checklist-item:last-child { border-bottom: none; }
     .checklist-item input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--accent); }
     .checklist-item.checked div { text-decoration: line-through; color: var(--muted); }
+    .btn-row {
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    button.btn-big {
+      border: none;
+      border-radius: 13px;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 14px;
+      cursor: pointer;
+    }
+    .btn-minus { background: var(--primary-soft); color: var(--primary-dark); }
+    .btn-plus { background: var(--accent); color: #fff; }
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -344,28 +219,13 @@
     .modal h2 { margin: 0 0 10px; font-size: 18px; }
     .modal h3 { margin: 14px 0 6px; font-size: 15px; color: var(--primary-dark); }
     .modal p, .modal li { font-size: 13.5px; line-height: 1.5; }
-    .jump-box {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-    }
-    .jump-box input {
-      width: 68px;
-      padding: 6px 8px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 13px;
-    }
   </style>
 </head>
 <body>
 
 <header>
   <div class="top-bar">
-    <div>
-      <h1>À la russe</h1>
-      <div class="subtitle">Интерактивная схема по клеточкам</div>
-    </div>
+    <h1>À la russe</h1>
     <button class="help-btn" onclick="toggleHelp(true)">Шпаргалка</button>
   </div>
   <div class="tabs">
@@ -382,7 +242,7 @@
   <div class="modal">
     <div style="display:flex;justify-content:space-between;align-items:center;">
       <h2>Шпаргалка по филейному вязанию</h2>
-      <button class="btn-tool" onclick="toggleHelp(false)">Закрыть</button>
+      <button class="help-btn" onclick="toggleHelp(false)">Закрыть</button>
     </div>
     <h3>1. Набор и подъём</h3>
     <ul>
@@ -638,14 +498,7 @@ const DEFAULT_STATE = {
   tab: 'sample',
   gridRow: 0,
   sampleDone: {},
-  sampleActiveRow: 1,
-  sampleZoom: 'md',
   runnerDone: {},
-  runnerActiveRow: 1,
-  runnerZoom: 'md',
-  rangeMode: false,
-  rangeStart: null,
-  lastHint: 'Нажми на любую клеточку в схеме, чтобы отметить её провязанной.',
   finishChecks: {}
 };
 
@@ -668,7 +521,6 @@ function saveState() {
 
 function switchTab(tab) {
   state.tab = tab;
-  state.rangeStart = null;
   saveState();
   render();
 }
@@ -677,155 +529,67 @@ function toggleHelp(open) {
   document.getElementById('helpModal').classList.toggle('open', open);
 }
 
-function toggleRangeMode() {
-  state.rangeMode = !state.rangeMode;
-  state.rangeStart = null;
-  state.lastHint = state.rangeMode
-    ? 'Режим серии: нажми 1-ю клетку, затем последнюю в этом же ряду.'
-    : 'Режим по 1 клетке: нажимай на каждую провязанную клетку.';
-  saveState();
-  render();
-}
-
-function setZoom(which, z) {
-  state[which] = z;
-  saveState();
-  render();
-}
-
-function computeRunHint(matrix, r, c) {
-  const rowStr = matrix[r - 1];
-  const val = rowStr[c];
-  const isOdd = r % 2 === 1;
-  const step = isOdd ? -1 : 1;
-  let run = 0;
-  let idx = c;
-  while (idx >= 0 && idx < rowStr.length && rowStr[idx] === val) {
-    run++;
-    idx += step;
-  }
-  const colHuman = c + 1;
-  const dirText = isOdd ? '← влево' : '→ вправо';
-  if (val === '0') {
-    return `Ряд ${r}, клетка №${colHuman} (${dirText}): пустая • подряд ещё ${run} пуст.`;
-  } else {
-    const sts = run * 3 + 1;
-    return `Ряд ${r}, клетка №${colHuman} (${dirText}): заполненная • подряд ещё ${run} заполн. (${sts} ПССН)`;
-  }
-}
-
-function handleCellTap(chartKey, r, c) {
+function updateCounterLabel(chartKey) {
   const isSample = chartKey === 'sample';
   const matrix = isSample ? SAMPLE_ROWS : NORM_RUNNER;
   const doneMap = isSample ? state.sampleDone : state.runnerDone;
-  const activeKey = isSample ? 'sampleActiveRow' : 'runnerActiveRow';
+  const totalCells = matrix.length * matrix[0].length;
+  const doneCount = Object.keys(doneMap).length;
+  const pct = Math.round((doneCount / totalCells) * 100);
+  const el = document.getElementById('progressLabel');
+  if (el) el.textContent = `Провязано: ${doneCount} из ${totalCells} (${pct}%)`;
+}
 
-  state[activeKey] = r;
-
-  if (state.rangeMode) {
-    if (!state.rangeStart || state.rangeStart.r !== r) {
-      state.rangeStart = { r, c };
-      state.lastHint = `Ряд ${r}, старт: клетка №${c + 1}. Теперь нажми конечную клетку в этом же ряду.`;
-      render();
-      return;
-    } else {
-      const c1 = Math.min(state.rangeStart.c, c);
-      const c2 = Math.max(state.rangeStart.c, c);
-      const targetVal = !(doneMap[`${r}_${state.rangeStart.c}`] && doneMap[`${r}_${c}`]);
-      for (let i = c1; i <= c2; i++) {
-        if (targetVal) doneMap[`${r}_${i}`] = true;
-        else delete doneMap[`${r}_${i}`];
-      }
-      state.rangeStart = null;
-      state.lastHint = computeRunHint(matrix, r, c);
-      saveState();
-      render();
-      return;
-    }
-  }
-
+function toggleCell(chartKey, r, c, td) {
+  const doneMap = chartKey === 'sample' ? state.sampleDone : state.runnerDone;
   const key = `${r}_${c}`;
   if (doneMap[key]) {
     delete doneMap[key];
+    td.classList.remove('done');
   } else {
     doneMap[key] = true;
+    td.classList.add('done');
   }
-  state.lastHint = computeRunHint(matrix, r, c);
   saveState();
-  render();
+  updateCounterLabel(chartKey);
 }
 
-function completeWholeRow(chartKey, markDone) {
+function toggleRow(chartKey, r) {
   const isSample = chartKey === 'sample';
   const matrix = isSample ? SAMPLE_ROWS : NORM_RUNNER;
   const doneMap = isSample ? state.sampleDone : state.runnerDone;
-  const activeKey = isSample ? 'sampleActiveRow' : 'runnerActiveRow';
-  const r = state[activeKey];
   const cols = matrix[0].length;
-
+  let allDone = true;
   for (let c = 0; c < cols; c++) {
-    if (markDone) doneMap[`${r}_${c}`] = true;
-    else delete doneMap[`${r}_${c}`];
+    if (!doneMap[`${r}_${c}`]) {
+      allDone = false;
+      break;
+    }
   }
-  if (markDone && r < matrix.length) {
-    state[activeKey] = r + 1;
+  for (let c = 0; c < cols; c++) {
+    const key = `${r}_${c}`;
+    const td = document.getElementById(`cell_${r}_${c}`);
+    if (allDone) {
+      delete doneMap[key];
+      if (td) td.classList.remove('done');
+    } else {
+      doneMap[key] = true;
+      if (td) td.classList.add('done');
+    }
   }
-  state.rangeStart = null;
-  state.lastHint = markDone
-    ? `Ряд ${r} полностью отмечен! Перешли к ряду ${state[activeKey]}.`
-    : `Отметки с ряда ${r} сняты.`;
   saveState();
-  render();
-}
-
-function shiftActiveRow(chartKey, delta) {
-  const isSample = chartKey === 'sample';
-  const maxR = isSample ? SAMPLE_ROWS.length : NORM_RUNNER.length;
-  const activeKey = isSample ? 'sampleActiveRow' : 'runnerActiveRow';
-  state[activeKey] = Math.max(1, Math.min(maxR, state[activeKey] + delta));
-  state.rangeStart = null;
-  saveState();
-  render();
-  scrollToActiveRow();
-}
-
-function jumpRow(chartKey) {
-  const val = parseInt(document.getElementById('jumpInp').value, 10);
-  const maxR = chartKey === 'sample' ? SAMPLE_ROWS.length : NORM_RUNNER.length;
-  if (!isNaN(val) && val >= 1 && val <= maxR) {
-    const activeKey = chartKey === 'sample' ? 'sampleActiveRow' : 'runnerActiveRow';
-    state[activeKey] = val;
-    saveState();
-    render();
-    scrollToActiveRow();
-  }
-}
-
-function scrollToActiveRow() {
-  setTimeout(() => {
-    const el = document.querySelector('tr.active-row');
-    if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
-  }, 50);
+  updateCounterLabel(chartKey);
 }
 
 function renderInteractiveChart(chartKey) {
   const isSample = chartKey === 'sample';
   const matrix = isSample ? SAMPLE_ROWS : NORM_RUNNER;
   const doneMap = isSample ? state.sampleDone : state.runnerDone;
-  const activeRow = isSample ? state.sampleActiveRow : state.runnerActiveRow;
-  const zoomKey = isSample ? 'sampleZoom' : 'runnerZoom';
-  const zoom = state[zoomKey];
   const totalRows = matrix.length;
   const totalCols = matrix[0].length;
   const totalCells = totalRows * totalCols;
   const doneCount = Object.keys(doneMap).length;
   const pct = Math.round((doneCount / totalCells) * 100);
-
-  let rowDoneCount = 0;
-  for (let c = 0; c < totalCols; c++) {
-    if (doneMap[`${activeRow}_${c}`]) rowDoneCount++;
-  }
-  const isOdd = activeRow % 2 === 1;
 
   let headerHtml = '<tr><th class="col-hdr">Ряд</th>';
   for (let c = 1; c <= totalCols; c++) {
@@ -837,88 +601,29 @@ function renderInteractiveChart(chartKey) {
   let bodyHtml = '';
   for (let r = totalRows; r >= 1; r--) {
     const rowStr = matrix[r - 1];
-    const trClasses = [];
-    if (r === activeRow) trClasses.push('active-row');
-    if (r % 10 === 0) trClasses.push('major-top');
-    bodyHtml += `<tr class="${trClasses.join(' ')}">`;
-    bodyHtml += `<td class="row-hdr" onclick="shiftActiveRow('${chartKey}', ${r - activeRow})">${r}</td>`;
+    const trClass = (r % 10 === 0) ? 'major-top' : '';
+    bodyHtml += `<tr class="${trClass}">`;
+    bodyHtml += `<td class="row-hdr" onclick="toggleRow('${chartKey}', ${r})">${r}</td>`;
     for (let c = 0; c < totalCols; c++) {
       const cls = ['cell'];
       if (rowStr[c] === '1') cls.push('filled');
       if (doneMap[`${r}_${c}`]) cls.push('done');
       if (c > 0 && c % 10 === 0) cls.push('major-left');
-      if (state.rangeStart && state.rangeStart.r === r && state.rangeStart.c === c) cls.push('range-start');
-      bodyHtml += `<td class="${cls.join(' ')}" onclick="handleCellTap('${chartKey}', ${r}, ${c})"></td>`;
+      bodyHtml += `<td id="cell_${r}_${c}" class="${cls.join(' ')}" onclick="toggleCell('${chartKey}', ${r}, ${c}, this)"></td>`;
     }
     bodyHtml += '</tr>';
   }
 
   return `
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <h2 class="card-title">${isSample ? 'Образец узора (21 × 23)' : 'Скатерть «À la russe» (71 × 194)'}</h2>
-        <span class="muted">${isSample ? 'Набор 64 ВП' : 'Набор 214 ВП'}</span>
+    <div class="chart-card">
+      <div class="chart-meta">
+        <span>${isSample ? 'Образец (набор 64 ВП)' : 'Скатерть (набор 214 ВП)'}</span>
+        <span id="progressLabel">Провязано: ${doneCount} из ${totalCells} (${pct}%)</span>
       </div>
-
-      <div class="progress-header">
-        <span>Клеточек провязано: ${doneCount} из ${totalCells}</span>
-        <span>${pct}%</span>
-      </div>
-      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
-
-      <div class="status-banner">
-        <div class="status-top">
-          <div>
-            <span class="row-big">Ряд ${activeRow}</span>
-            <span class="muted" style="margin-left:6px;">(${rowDoneCount}/${totalCols} кл.)</span>
-          </div>
-          <span class="dir-pill ${isOdd ? 'dir-left' : 'dir-right'}">
-            ${isOdd ? '← Справа налево' : '→ Слева направо'}
-          </span>
-        </div>
-        <div class="hint-line">${state.lastHint}</div>
-      </div>
-
-      <div class="toolbar">
-        <div class="tool-group">
-          <button class="btn-tool ${!state.rangeMode ? 'active' : ''}" onclick="if(state.rangeMode)toggleRangeMode()">По 1 клетке</button>
-          <button class="btn-tool ${state.rangeMode ? 'active' : ''}" onclick="if(!state.rangeMode)toggleRangeMode()">Серия (от–до)</button>
-        </div>
-        <div class="tool-group">
-          <button class="btn-tool ${zoom === 'sm' ? 'active' : ''}" onclick="setZoom('${zoomKey}','sm')">Мелко</button>
-          <button class="btn-tool ${zoom === 'md' ? 'active' : ''}" onclick="setZoom('${zoomKey}','md')">Средне</button>
-          <button class="btn-tool ${zoom === 'lg' ? 'active' : ''}" onclick="setZoom('${zoomKey}','lg')">Крупно</button>
-        </div>
-      </div>
-
-      <div class="toolbar">
-        <div class="tool-group">
-          <button class="btn-tool" onclick="shiftActiveRow('${chartKey}', -1)">↓ Ряд −1</button>
-          <button class="btn-tool" onclick="shiftActiveRow('${chartKey}', 1)">↑ Ряд +1</button>
-          <button class="btn-tool" onclick="scrollToActiveRow()">К ряду</button>
-        </div>
-        <div class="tool-group">
-          <button class="btn-tool" onclick="completeWholeRow('${chartKey}', false)">Снять ряд</button>
-          <button class="btn-accent" onclick="completeWholeRow('${chartKey}', true)">✓ Весь ряд ${activeRow}</button>
-        </div>
-      </div>
-
-      ${!isSample ? `
-        <div class="toolbar">
-          <div class="jump-box">
-            <input type="number" id="jumpInp" min="1" max="194" placeholder="Ряд №" />
-            <button class="btn-tool" onclick="jumpRow('runner')">Перейти</button>
-          </div>
-          <span class="muted">Нажимай на номер ряда слева, чтобы сделать его активным</span>
-        </div>
-      ` : ''}
-
-      <div class="grid-viewport">
-        <table class="stitch-grid sz-${zoom}">
-          <thead>${headerHtml}</thead>
-          <tbody>${bodyHtml}</tbody>
-        </table>
-      </div>
+      <table class="stitch-grid">
+        <thead>${headerHtml}</thead>
+        <tbody>${bodyHtml}</tbody>
+      </table>
     </div>
   `;
 }
@@ -931,22 +636,11 @@ function render() {
 
   if (state.tab === 'grid') {
     const cur = Math.min(state.gridRow + 1, 9);
-    const pct = Math.round((state.gridRow / 9) * 100);
     app.innerHTML = `
-      <div class="card">
-        <h2 class="card-title">1. Тренировочная сетка (12 × 9 клеток)</h2>
-        <div class="muted">Набор <b>37 ВП</b>. Пустые клетки для отработки патентных столбиков (~8 × 7 см).</div>
-        <div class="progress-header"><span>Связано рядов</span><span>${state.gridRow} из 9 (${pct}%)</span></div>
-        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
-        <div class="status-banner" style="margin-top:12px;">
-          <div class="status-top">
-            <span class="row-big">Ряд ${state.gridRow >= 9 ? '9 / 9' : cur}</span>
-            <span class="dir-pill ${cur % 2 === 1 ? 'dir-left' : 'dir-right'}">${cur % 2 === 1 ? '← Справа налево' : '→ Слева направо'}</span>
-          </div>
-          <div class="hint-line">${cur === 1
-            ? '5 ВП подъёма, крючок в 9-ю петлю от крючка, далее 11 раз: 2 ВП + ПССН.'
-            : '5 ВП подъёма, поворот, 12 пустых клеток (2 ВП + ПССН в столбик предыдущего ряда).'}</div>
-        </div>
+      <div class="simple-card">
+        <h2 style="margin:0 0 6px;font-size:16px;">1. Тренировочная сетка (12 × 9 клеток)</h2>
+        <div style="color:var(--muted);font-size:13px;line-height:1.45;">Набор <b>37 ВП</b>. Пустые клетки для отработки патентных столбиков (~8 × 7 см).</div>
+        <div style="font-size:15px;font-weight:700;margin-top:12px;">Связано рядов: ${state.gridRow} из 9</div>
         <div class="btn-row">
           <button class="btn-big btn-minus" onclick="state.gridRow=Math.max(0,state.gridRow-1);saveState();render();">−1</button>
           <button class="btn-big btn-plus" onclick="state.gridRow=Math.min(9,state.gridRow+1);saveState();render();">✓ Ряд ${cur} готов</button>
@@ -968,8 +662,8 @@ function render() {
       { id: 'f7', title: '7. Финальная глажка', desc: 'Прогладь слегка влажную дорожку утюгом на режиме для хлопка, аккуратно расправляя геометрию клеток.' }
     ];
     app.innerHTML = `
-      <div class="card">
-        <h2 class="card-title">4. Финальная обвязка и ВТО</h2>
+      <div class="simple-card">
+        <h2 style="margin:0 0 8px;font-size:16px;">4. Финальная обвязка и ВТО</h2>
         ${steps.map(s => {
           const checked = !!state.finishChecks[s.id];
           return `
@@ -977,7 +671,7 @@ function render() {
               <input type="checkbox" ${checked ? 'checked' : ''} onchange="state.finishChecks['${s.id}']=!state.finishChecks['${s.id}'];saveState();render();" />
               <div>
                 <div style="font-weight:700;font-size:14px;">${s.title}</div>
-                <div class="muted">${s.desc}</div>
+                <div style="color:var(--muted);font-size:12.5px;">${s.desc}</div>
               </div>
             </label>
           `;
